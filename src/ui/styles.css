@@ -4,7 +4,7 @@
   background: #140f0c;
   color: #eadfcb;
   /* Toda carta del juego usa este redondeo en sus esquinas. */
-  --card-radius: 14px;
+  --card-radius: 10px;
 }
 
 body {
