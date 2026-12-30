@@ -20,3 +20,9 @@ Stack: Vite, React, TypeScript, Vitest, GitHub Pages.
 - Hasta 4 jugadores; la muestra tiene 3: rojo, amarillo y azul. Las criaturas neutrales llevan contorno blanco.
 - Cada jugador tiene un campamento (fogata) con contorno de su color. En la muestra es camino fijo.
 - Un panel superior muestra a cada jugador, con espacio para recursos y escuadrones (contenido pendiente).
+
+## Mazos
+
+Cuatro mazos, a la izquierda del tablero, en este orden: Pokeball (rojo), Superball (azul), Ultraball (amarillo anaranjado) y Masterball (violeta). Los dorsos con dibujo están solo en `public/cards/` (ignorada por git); la versión publicada muestra dorsos lisos.
+
+Toda carta del juego tiene las esquinas redondeadas (`--card-radius` en `src/ui/styles.css`).

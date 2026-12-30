@@ -3,13 +3,17 @@
   font-family: Georgia, 'Times New Roman', serif;
   background: #140f0c;
   color: #eadfcb;
+  /* Toda carta del juego usa este redondeo en sus esquinas. */
+  --card-radius: 14px;
 }
 
 body {
   margin: 0;
+  overflow-x: hidden;
 }
 
 .home {
+  position: relative;
   min-height: 100vh;
   box-sizing: border-box;
   display: flex;
@@ -17,8 +21,61 @@ body {
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  padding: 2rem 1rem;
+  /* A la izquierda queda la columna de mazos. */
+  padding: 2rem 1rem 2rem calc(var(--card-length) * 0.75 + 1.5rem);
+  --card-length: clamp(110px, 16vw, 230px);
   text-align: center;
+}
+
+.decks {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  /* Un cuarto de la carta queda fuera de la pantalla. */
+  transform: translate(-25%, -50%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.deck {
+  --card-thickness: calc(var(--card-length) * 9 / 16);
+  width: var(--card-length);
+  height: var(--card-thickness);
+  border-radius: var(--card-radius);
+  /* Cantos de las cartas de abajo: dan el volumen del mazo. */
+  box-shadow:
+    1px 2px 0 #e9e4da,
+    2px 3px 0 #8f887d,
+    3px 5px 0 #e9e4da,
+    4px 6px 0 #8f887d,
+    5px 8px 0 #e9e4da,
+    6px 9px 0 #8f887d,
+    7px 11px 0 #e9e4da,
+    8px 12px 0 #5c564e,
+    12px 18px 16px rgb(0 0 0 / 60%);
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  background: var(--deck-color);
+}
+
+/* El dorso es vertical: se acuesta girándolo 90 grados. */
+.card img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--card-thickness);
+  height: var(--card-length);
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .visually-hidden {
