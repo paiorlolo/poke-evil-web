@@ -1,5 +1,6 @@
 import { HomeBoard } from '../art/HomeBoard';
 import { Decks } from './Decks';
+import { BoardViewport } from './BoardViewport';
 import { PlayersPanel } from './PlayersPanel';
 
 export function App() {
@@ -8,7 +9,9 @@ export function App() {
       <h1 className="visually-hidden">Poke Evil</h1>
       <Decks />
       <PlayersPanel />
-      <HomeBoard />
+      <BoardViewport>
+        <HomeBoard />
+      </BoardViewport>
     </main>
   );
 }

@@ -42,3 +42,7 @@ Cada jugador tiene su personaje de cuerpo completo en el tablero, junto a su cam
 ## Habilidades de personaje
 
 Cada personaje tiene una habilidad, señalizada en un círculo a la izquierda de su avatar. Hay dos tipos: pasiva permanente (símbolo ∞) y de un solo uso por partida (luz verde que se apaga al usarla).
+
+## Vista del tablero
+
+El tablero va en un panel propio con escala fija (`ZOOM` en `src/art/HomeBoard.tsx`), porque podrá crecer. Lo que excede el panel se recorre con flechas en los lados, la rueda, el trackpad o el teclado.

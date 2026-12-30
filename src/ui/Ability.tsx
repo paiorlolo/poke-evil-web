@@ -20,7 +20,7 @@ export function Ability({ initial }: { initial: AbilityState }) {
       disabled={state !== 'ready'}
       onClick={() => setState('used')}
     >
-      {state === 'permanent' ? '∞' : <span className="light" />}
+      {state === 'permanent' ? <span className="infinity">∞</span> : <span className="light" />}
     </button>
   );
 }

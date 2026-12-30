@@ -12,6 +12,8 @@ const HEIGHT = SIZE * (1.5 * ROWS + 0.5);
 /** Cada tile es un cuadrado de 840px cuyo hexágono mide 628px de ancho. */
 const TILE_SIDE = (Math.sqrt(3) * SIZE * 840) / 628;
 const TILE_VARIANTS = 10;
+/** Píxeles de pantalla por unidad del tablero: fija el tamaño de los hexágonos aunque el tablero crezca. */
+const ZOOM = 1.4;
 const VIEW_BOX = `${(-Math.sqrt(3) * SIZE) / 2} ${-SIZE} ${WIDTH} ${HEIGHT}`;
 
 /** Vértices de un hexágono con la punta hacia arriba. */
@@ -40,7 +42,7 @@ export function HomeBoard() {
   });
 
   return (
-    <svg className="board" viewBox={VIEW_BOX} aria-label="Tablero de muestra">
+    <svg className="board" viewBox={VIEW_BOX} width={WIDTH * ZOOM} height={HEIGHT * ZOOM} aria-label="Tablero de muestra">
       <defs>
         <OutlineFilters />
         <filter id="lake-blur" x="-50%" y="-50%" width="200%" height="200%">

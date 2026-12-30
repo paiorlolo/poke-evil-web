@@ -136,6 +136,12 @@ body {
   border-color: #7dffa0;
 }
 
+/* El glifo ∞ cae por debajo del centro óptico de la línea. */
+.ability .infinity {
+  position: relative;
+  top: -0.1em;
+}
+
 .ability .light {
   width: 0.8rem;
   height: 0.8rem;
@@ -231,9 +237,78 @@ p {
   margin: 0;
 }
 
-.board {
+.board-panel {
+  position: relative;
   width: min(100%, 1200px);
+  border: 2px solid #4d433b;
+  border-radius: 10px;
+  overflow: hidden;
   background: #17130f;
+}
+
+.board-view {
+  max-height: max(320px, 68vh);
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+/* `margin: auto` centra el tablero cuando entra entero en el panel. */
+.board {
+  display: block;
+  margin: auto;
+}
+
+.pan {
+  position: absolute;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #e8a13c;
+  border-radius: 50%;
+  background: rgb(20 15 12 / 85%);
+  color: #e8a13c;
+  font: 700 1.8rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.pan span {
+  position: relative;
+  top: -0.1em;
+}
+
+.pan.left,
+.pan.right {
+  top: calc(50% - 1.25rem);
+}
+
+.pan.up,
+.pan.down {
+  left: calc(50% - 1.25rem);
+}
+
+.pan.left {
+  left: 0.5rem;
+}
+
+.pan.right {
+  right: 0.5rem;
+}
+
+.pan.up {
+  top: 0.5rem;
+}
+
+.pan.down {
+  bottom: 0.5rem;
+}
+
+.pan.up span,
+.pan.down span {
+  transform: rotate(90deg);
+  top: 0;
 }
 
 .cell {
