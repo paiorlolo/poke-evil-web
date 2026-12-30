@@ -9,8 +9,6 @@ export function App() {
       <Decks />
       <PlayersPanel />
       <HomeBoard />
-      <p className="hint">Tocá un hexágono para cavarlo o rellenarlo.</p>
-      <p className="status">En construcción</p>
     </main>
   );
 }

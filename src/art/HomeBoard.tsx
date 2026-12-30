@@ -25,10 +25,9 @@ const CAMPFIRE_SIDE = 28;
 
 const randomVariant = () => Math.floor(Math.random() * TILE_VARIANTS);
 
-/** Muestra de la portada: cada hexágono alterna entre montaña (no transitable) y pradera. */
+/** Muestra de la portada: montaña (no transitable), pradera, lagos y campamentos. */
 export function HomeBoard() {
-  const [tunnels, setTunnels] = useState(() => new Set(INITIAL_TUNNELS));
-  // Se sortea una vez por visita, así cada hexágono conserva su dibujo al cambiar y volver.
+  // Se sortea una vez por visita.
   const [variants] = useState(
     () => new Map(CELLS.map((cell) => [key(cell), { blocked: randomVariant(), path: randomVariant() }])),
   );
@@ -38,13 +37,6 @@ export function HomeBoard() {
     const assigned = assignOwners(ids.length);
     return new Map(ids.map((id, i) => [id, assigned[i]!]));
   });
-
-  const toggle = (id: string) =>
-    setTunnels((prev) => {
-      const next = new Set(prev);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
 
   return (
     <svg className="board" viewBox={VIEW_BOX} aria-label="Tablero de muestra">
@@ -57,7 +49,7 @@ export function HomeBoard() {
       {CELLS.map((cell) => {
         const id = key(cell);
         const { x, y } = toPixel(cell, SIZE);
-        const terrain = tunnels.has(id) ? 'path' : 'blocked';
+        const terrain = INITIAL_TUNNELS.has(id) ? 'path' : 'blocked';
         const file = LAKES.has(id) ? 'lake' : `${terrain}/${variants.get(id)![terrain]}`;
         return (
           <image
@@ -71,28 +63,9 @@ export function HomeBoard() {
           />
         );
       })}
-      {CELLS.map((cell) => {
-        const id = key(cell);
+      {CELLS.filter((cell) => !LAKES.has(key(cell)) && !CAMPS.has(key(cell))).map((cell) => {
         const { x, y } = toPixel(cell, SIZE);
-        const open = tunnels.has(id);
-        if (LAKES.has(id) || CAMPS.has(id)) return null;
-        return (
-          <polygon
-            key={id}
-            points={corners(x, y)}
-            className="cell"
-            role="button"
-            tabIndex={0}
-            aria-label={`Hexágono ${id}: ${open ? 'camino' : 'montaña'}`}
-            onClick={() => toggle(id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                toggle(id);
-              }
-            }}
-          />
-        );
+        return <polygon key={key(cell)} points={corners(x, y)} className="cell" />;
       })}
       {CELLS.filter((cell) => LAKES.has(key(cell))).map((cell) => {
         const { x, y } = toPixel(cell, SIZE);
@@ -126,7 +99,7 @@ export function HomeBoard() {
       {CELLS.map((cell) => {
         const id = key(cell);
         const dex = INITIAL_CREATURES.get(id);
-        if (dex === undefined || !tunnels.has(id)) return null;
+        if (dex === undefined || !INITIAL_TUNNELS.has(id)) return null;
         const { x, y } = toPixel(cell, SIZE);
         return <Token key={id} x={x} y={y} dex={dex} owner={owners.get(id)!} />;
       })}

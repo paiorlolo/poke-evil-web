@@ -131,18 +131,10 @@ p {
 }
 
 .cell {
-  cursor: pointer;
   fill: transparent;
   /* Los tiles no traen borde: esta línea marca dónde termina cada hexágono. */
   stroke: rgb(0 0 0 / 25%);
   stroke-width: 1;
-}
-
-.cell:hover,
-.cell:focus-visible {
-  stroke: #fff3da;
-  stroke-width: 2;
-  outline: none;
 }
 
 .lake-glow {
@@ -194,18 +186,4 @@ p {
 .token {
   fill: #2b1c13;
   stroke-width: 2.5;
-}
-
-.hint {
-  opacity: 0.7;
-  font-size: 0.9rem;
-}
-
-.status {
-  border: 1px solid #e8a13c;
-  border-radius: 999px;
-  padding: 0.3rem 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  font-size: 0.8rem;
 }
