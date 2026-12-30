@@ -21,12 +21,12 @@ function corners(cx: number, cy: number): string {
 
 const randomVariant = () => Math.floor(Math.random() * TILE_VARIANTS);
 
-/** Muestra de la portada: cada hexágono alterna entre bosque (no transitable) y pradera. */
+/** Muestra de la portada: cada hexágono alterna entre montaña (no transitable) y pradera. */
 export function HomeBoard() {
   const [tunnels, setTunnels] = useState(() => new Set(INITIAL_TUNNELS));
   // Se sortea una vez por visita, así cada hexágono conserva su dibujo al cambiar y volver.
   const [variants] = useState(
-    () => new Map(CELLS.map((cell) => [key(cell), { forest: randomVariant(), meadow: randomVariant() }])),
+    () => new Map(CELLS.map((cell) => [key(cell), { mountain: randomVariant(), meadow: randomVariant() }])),
   );
 
   const toggle = (id: string) =>
@@ -41,7 +41,7 @@ export function HomeBoard() {
       {CELLS.map((cell) => {
         const id = key(cell);
         const { x, y } = toPixel(cell, SIZE);
-        const terrain = tunnels.has(id) ? 'meadow' : 'forest';
+        const terrain = tunnels.has(id) ? 'meadow' : 'mountain';
         return (
           <image
             key={id}
@@ -65,7 +65,7 @@ export function HomeBoard() {
             className="cell"
             role="button"
             tabIndex={0}
-            aria-label={`Hexágono ${id}: ${open ? 'camino' : 'bosque'}`}
+            aria-label={`Hexágono ${id}: ${open ? 'camino' : 'montaña'}`}
             onClick={() => toggle(id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
