@@ -3,3 +3,4 @@ dist/
 *.log
 public/sprites/
 public/cards/
+public/balls/

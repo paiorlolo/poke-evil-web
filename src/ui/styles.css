@@ -110,6 +110,43 @@ body {
   color: var(--player-color);
 }
 
+.resources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--player-color) 80%, black);
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+.resources li {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.resources img,
+.resources .dot {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.resources .dot {
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid #231815;
+  background: var(--dot-color);
+}
+
 .slot {
   min-height: 2.5rem;
   display: flex;

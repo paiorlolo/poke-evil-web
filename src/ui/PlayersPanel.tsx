@@ -1,5 +1,9 @@
 import type { CSSProperties } from 'react';
 import { PLAYERS } from '../domain/players';
+import { Resources, type ResourceCounts } from './Resources';
+
+/** Valores de muestra hasta que existan las reglas de recursos. */
+const SAMPLE_COUNTS: ResourceCounts = { pokeball: 1, superball: 2, ultraball: 1 };
 
 /** Franja superior con un bloque por jugador. */
 export function PlayersPanel() {
@@ -12,8 +16,8 @@ export function PlayersPanel() {
           style={{ '--player-color': player.color } as CSSProperties}
         >
           <h2>{player.name}</h2>
-          {/* Espacios reservados: el contenido se define más adelante. */}
-          <div className="slot">Recursos</div>
+          {/* Escuadrones: espacio reservado, se define más adelante. */}
+          <Resources counts={SAMPLE_COUNTS} />
           <div className="slot">Escuadrones</div>
         </section>
       ))}

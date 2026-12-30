@@ -26,3 +26,7 @@ Stack: Vite, React, TypeScript, Vitest, GitHub Pages.
 Cuatro mazos, a la izquierda del tablero, en este orden: Pokeball (rojo), Superball (azul), Ultraball (amarillo anaranjado) y Masterball (violeta). Los dorsos con dibujo están solo en `public/cards/` (ignorada por git); la versión publicada muestra dorsos lisos.
 
 Toda carta del juego tiene las esquinas redondeadas (`--card-radius` en `src/ui/styles.css`).
+
+## Recursos
+
+Cada jugador tiene tres recursos: Pokeball, Superball y Ultraball, mostrados como número e icono sobre el color del jugador. La Masterball no se usa por ahora. Los iconos están solo en `public/balls/` (ignorada por git); la versión publicada muestra puntos de color.
