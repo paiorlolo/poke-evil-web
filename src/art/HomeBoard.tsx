@@ -6,6 +6,9 @@ import { Token } from './Token';
 const SIZE = 20;
 const WIDTH = Math.sqrt(3) * SIZE * (COLS + 0.5);
 const HEIGHT = SIZE * (1.5 * ROWS + 0.5);
+/** Cada tile es un cuadrado de 840px cuyo hexágono mide 686px de ancho. */
+const TILE_SIDE = (Math.sqrt(3) * SIZE * 840) / 686;
+const TILE_VARIANTS = 10;
 const VIEW_BOX = `${(-Math.sqrt(3) * SIZE) / 2} ${-SIZE} ${WIDTH} ${HEIGHT}`;
 
 /** Vértices de un hexágono con la punta hacia arriba. */
@@ -16,9 +19,15 @@ function corners(cx: number, cy: number): string {
   }).join(' ');
 }
 
-/** Muestra de la portada: cada hexágono alterna entre roca y túnel. */
+const randomVariant = () => Math.floor(Math.random() * TILE_VARIANTS);
+
+/** Muestra de la portada: cada hexágono alterna entre bosque (no transitable) y pradera. */
 export function HomeBoard() {
   const [tunnels, setTunnels] = useState(() => new Set(INITIAL_TUNNELS));
+  // Se sortea una vez por visita, así cada hexágono conserva su dibujo al cambiar y volver.
+  const [variants] = useState(
+    () => new Map(CELLS.map((cell) => [key(cell), { forest: randomVariant(), meadow: randomVariant() }])),
+  );
 
   const toggle = (id: string) =>
     setTunnels((prev) => {
@@ -32,15 +41,31 @@ export function HomeBoard() {
       {CELLS.map((cell) => {
         const id = key(cell);
         const { x, y } = toPixel(cell, SIZE);
+        const terrain = tunnels.has(id) ? 'meadow' : 'forest';
+        return (
+          <image
+            key={id}
+            className="tile"
+            href={`${import.meta.env.BASE_URL}tiles/${terrain}/${variants.get(id)![terrain]}.png`}
+            x={x - TILE_SIDE / 2}
+            y={y - TILE_SIDE / 2}
+            width={TILE_SIDE}
+            height={TILE_SIDE}
+          />
+        );
+      })}
+      {CELLS.map((cell) => {
+        const id = key(cell);
+        const { x, y } = toPixel(cell, SIZE);
         const open = tunnels.has(id);
         return (
           <polygon
             key={id}
             points={corners(x, y)}
-            className={open ? 'cell tunnel' : 'cell earth'}
+            className="cell"
             role="button"
             tabIndex={0}
-            aria-label={`Hexágono ${id}: ${open ? 'túnel' : 'roca'}`}
+            aria-label={`Hexágono ${id}: ${open ? 'camino' : 'bosque'}`}
             onClick={() => toggle(id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {

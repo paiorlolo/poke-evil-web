@@ -40,18 +40,9 @@ p {
 
 .cell {
   cursor: pointer;
-  stroke-width: 1;
-  transition: fill 0.2s;
-}
-
-.cell.earth {
-  fill: #2a2420;
-  stroke: #4d433b;
-}
-
-.cell.tunnel {
-  fill: #b7a995;
-  stroke: #7d6f5f;
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
 }
 
 .cell:hover,
@@ -60,6 +51,7 @@ p {
   outline: none;
 }
 
+.tile,
 .sprite,
 .token {
   pointer-events: none;
