@@ -15,6 +15,7 @@ export function Token({ x, y, dex }: { x: number; y: number; dex: number }) {
   return (
     <image
       className="sprite"
+      filter="url(#sprite-outline)"
       href={`${import.meta.env.BASE_URL}sprites/dex/${String(dex).padStart(3, '0')}.png`}
       x={x - SPRITE_SIDE / 2}
       y={y - SPRITE_SIDE / 2}

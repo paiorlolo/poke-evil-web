@@ -38,6 +38,18 @@ export function HomeBoard() {
 
   return (
     <svg className="board" viewBox={VIEW_BOX} aria-label="Tablero de muestra">
+      <defs>
+        {/* Contorno de las criaturas: agranda la silueta, la pinta de blanco y pone el sprite encima. */}
+        <filter id="sprite-outline" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grown" />
+          <feFlood floodColor="#fff" />
+          <feComposite in2="grown" operator="in" result="outline" />
+          <feMerge>
+            <feMergeNode in="outline" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
       {CELLS.map((cell) => {
         const id = key(cell);
         const { x, y } = toPixel(cell, SIZE);
