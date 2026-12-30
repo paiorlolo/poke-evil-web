@@ -14,3 +14,9 @@ Terreno: tiles "pointy" sin bordes de Isle of Lore 2 (Steven Colling, licencia e
 Para uso local hay sprites de Pokémon en `public/sprites/{dex,formas,megas}/` (`dex/001.png` a `dex/721.png`, numerados por Pokédex). La carpeta está ignorada por git y no se sube; la versión publicada tiene que funcionar sin ella.
 
 Stack: Vite, React, TypeScript, Vitest, GitHub Pages.
+
+## Jugadores
+
+- Hasta 4 jugadores; la muestra tiene 3: rojo, amarillo y azul. Las criaturas neutrales llevan contorno blanco.
+- Cada jugador tiene un campamento (fogata) con contorno de su color. En la muestra es camino fijo.
+- Un panel superior muestra a cada jugador, con espacio para recursos y escuadrones (contenido pendiente).

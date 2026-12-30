@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { CELLS, COLS, INITIAL_CREATURES, INITIAL_TUNNELS, LAKES, ROWS, key } from '../domain/board';
+import { CAMPS, CELLS, COLS, INITIAL_CREATURES, INITIAL_TUNNELS, LAKES, ROWS, key } from '../domain/board';
 import { toPixel } from '../domain/hex';
+import { PLAYERS, assignOwners } from '../domain/players';
+import { OutlineFilters } from './Outlines';
 import { Token } from './Token';
 
 const SIZE = 20;
@@ -19,6 +21,8 @@ function corners(cx: number, cy: number): string {
   }).join(' ');
 }
 
+const CAMPFIRE_SIDE = 28;
+
 const randomVariant = () => Math.floor(Math.random() * TILE_VARIANTS);
 
 /** Muestra de la portada: cada hexágono alterna entre montaña (no transitable) y pradera. */
@@ -28,6 +32,12 @@ export function HomeBoard() {
   const [variants] = useState(
     () => new Map(CELLS.map((cell) => [key(cell), { blocked: randomVariant(), path: randomVariant() }])),
   );
+
+  const [owners] = useState(() => {
+    const ids = [...INITIAL_CREATURES.keys()];
+    const assigned = assignOwners(ids.length);
+    return new Map(ids.map((id, i) => [id, assigned[i]!]));
+  });
 
   const toggle = (id: string) =>
     setTunnels((prev) => {
@@ -39,16 +49,7 @@ export function HomeBoard() {
   return (
     <svg className="board" viewBox={VIEW_BOX} aria-label="Tablero de muestra">
       <defs>
-        {/* Contorno de las criaturas: agranda la silueta, la pinta de blanco y pone el sprite encima. */}
-        <filter id="sprite-outline" colorInterpolationFilters="sRGB">
-          <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grown" />
-          <feFlood floodColor="#fff" />
-          <feComposite in2="grown" operator="in" result="outline" />
-          <feMerge>
-            <feMergeNode in="outline" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+        <OutlineFilters />
         <filter id="lake-blur" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="4" />
         </filter>
@@ -74,7 +75,7 @@ export function HomeBoard() {
         const id = key(cell);
         const { x, y } = toPixel(cell, SIZE);
         const open = tunnels.has(id);
-        if (LAKES.has(id)) return null;
+        if (LAKES.has(id) || CAMPS.has(id)) return null;
         return (
           <polygon
             key={id}
@@ -102,13 +103,32 @@ export function HomeBoard() {
           </g>
         );
       })}
+      {CELLS.filter((cell) => CAMPS.has(key(cell))).map((cell) => {
+        const id = key(cell);
+        const { x, y } = toPixel(cell, SIZE);
+        const owner = CAMPS.get(id)!;
+        return (
+          <image
+            key={id}
+            className="camp"
+            role="img"
+            aria-label={`Hexágono ${id}: campamento del ${PLAYERS.find((p) => p.id === owner)!.name}`}
+            href={`${import.meta.env.BASE_URL}overlays/campfire.png`}
+            x={x - CAMPFIRE_SIDE / 2}
+            y={y - CAMPFIRE_SIDE / 2}
+            width={CAMPFIRE_SIDE}
+            height={CAMPFIRE_SIDE}
+            filter={`url(#outline-${owner})`}
+          />
+        );
+      })}
       {/* Encima de todos los hexágonos para que ningún vecino tape a una criatura grande. */}
       {CELLS.map((cell) => {
         const id = key(cell);
         const dex = INITIAL_CREATURES.get(id);
         if (dex === undefined || !tunnels.has(id)) return null;
         const { x, y } = toPixel(cell, SIZE);
-        return <Token key={id} x={x} y={y} dex={dex} />;
+        return <Token key={id} x={x} y={y} dex={dex} owner={owners.get(id)!} />;
       })}
     </svg>
   );

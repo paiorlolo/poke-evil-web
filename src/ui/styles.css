@@ -21,12 +21,47 @@ body {
   text-align: center;
 }
 
-h1 {
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.players {
+  width: min(100%, 1200px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.player {
+  border: 2px solid var(--player-color);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  background: #1d1713;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.player h2 {
   margin: 0;
-  font-size: clamp(2.5rem, 9vw, 4.5rem);
-  letter-spacing: 0.2em;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #e8a13c;
+  color: var(--player-color);
+}
+
+.slot {
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #5a4c3f;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  opacity: 0.6;
 }
 
 p {
@@ -88,6 +123,7 @@ p {
   }
 }
 
+.camp,
 .tile,
 .sprite,
 .token {
@@ -100,8 +136,7 @@ p {
 
 .token {
   fill: #2b1c13;
-  stroke: #fff3da;
-  stroke-width: 2;
+  stroke-width: 2.5;
 }
 
 .hint {

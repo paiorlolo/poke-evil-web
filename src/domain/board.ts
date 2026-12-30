@@ -1,4 +1,5 @@
 import { distance, fromOffset, line, type Hex } from './hex';
+import type { PlayerId } from './players';
 
 export const COLS = 21;
 export const ROWS = 13;
@@ -27,6 +28,17 @@ export const LAKES: ReadonlySet<string> = new Set(
   CHAMBERS.filter((chamber) => chamber.lake).map(({ col, row }) => key(fromOffset(col, row))),
 );
 
+/** Campamentos (fogatas) de cada jugador: son camino fijo y no tienen criatura. */
+export const CAMPS: ReadonlyMap<string, PlayerId> = new Map(
+  (
+    [
+      [2, 3, 'p1'],
+      [16, 3, 'p2'],
+      [17, 9, 'p3'],
+    ] as const
+  ).map(([col, row, player]) => [key(fromOffset(col, row)), player]),
+);
+
 function initialTunnels(): Set<string> {
   const open = new Set<string>();
   const dig = (center: Hex, radius: number) => {
@@ -44,13 +56,16 @@ function initialTunnels(): Set<string> {
 
 export const INITIAL_TUNNELS = initialTunnels();
 
-/** Criaturas de muestra (Pokédex 1 a 50) repartidas de forma pareja por los túneles. */
+/** Criaturas de muestra (Pokédex 1 a 50) repartidas por los túneles, salvo donde hay un campamento. */
 export const INITIAL_CREATURES: ReadonlyMap<string, number> = (() => {
   const open = CELLS.map(key).filter((id) => INITIAL_TUNNELS.has(id));
-  return new Map(
+  const creatures = new Map(
     Array.from({ length: CREATURES }, (_, i) => [
       open[Math.floor((i * open.length) / CREATURES)]!,
       i + 1,
     ]),
   );
+  // Se quitan después de repartir para que el resto no cambie de lugar.
+  for (const id of CAMPS.keys()) creatures.delete(id);
+  return creatures;
 })();

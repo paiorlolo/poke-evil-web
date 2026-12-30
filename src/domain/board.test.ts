@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELLS, COLS, CREATURES, INITIAL_CREATURES, INITIAL_TUNNELS, LAKES, ROWS, key } from './board';
+import { CAMPS, CELLS, COLS, CREATURES, INITIAL_CREATURES, INITIAL_TUNNELS, LAKES, ROWS, key } from './board';
 import { distance, fromOffset, line } from './hex';
 
 describe('tablero', () => {
@@ -19,7 +19,11 @@ describe('tablero', () => {
   });
 
   it('pone cada criatura en un túnel distinto', () => {
-    expect(INITIAL_CREATURES.size).toBe(CREATURES);
+    expect(INITIAL_CREATURES.size).toBeLessThanOrEqual(CREATURES);
+    for (const id of CAMPS.keys()) {
+      expect(INITIAL_TUNNELS.has(id)).toBe(true);
+      expect(INITIAL_CREATURES.has(id)).toBe(false);
+    }
     for (const id of INITIAL_CREATURES.keys()) expect(INITIAL_TUNNELS.has(id)).toBe(true);
   });
 });
