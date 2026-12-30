@@ -12,15 +12,20 @@ export const CELLS: Hex[] = Array.from({ length: ROWS }, (_, row) =>
 
 const CENTER = fromOffset(10, 6);
 
-/** Cámaras unidas a la caverna central. Las de `pit` dejan roca en el medio. */
+/** Cámaras unidas a la caverna central. Las de `lake` tienen un lago en el medio. */
 const CHAMBERS = [
-  { col: 3, row: 3, radius: 2, pit: false },
-  { col: 16, row: 2, radius: 2, pit: false },
-  { col: 17, row: 9, radius: 2, pit: false },
-  { col: 9, row: 1, radius: 1, pit: true },
-  { col: 3, row: 10, radius: 1, pit: true },
-  { col: 11, row: 11, radius: 1, pit: true },
+  { col: 3, row: 3, radius: 2, lake: false },
+  { col: 16, row: 2, radius: 2, lake: false },
+  { col: 17, row: 9, radius: 2, lake: false },
+  { col: 9, row: 1, radius: 1, lake: true },
+  { col: 3, row: 10, radius: 1, lake: true },
+  { col: 11, row: 11, radius: 1, lake: true },
 ];
+
+/** Lagos: no son transitables y no se cavan ni se rellenan. */
+export const LAKES: ReadonlySet<string> = new Set(
+  CHAMBERS.filter((chamber) => chamber.lake).map(({ col, row }) => key(fromOffset(col, row))),
+);
 
 function initialTunnels(): Set<string> {
   const open = new Set<string>();
@@ -32,7 +37,7 @@ function initialTunnels(): Set<string> {
     const middle = fromOffset(chamber.col, chamber.row);
     for (const step of line(CENTER, middle)) open.add(key(step));
     dig(middle, chamber.radius);
-    if (chamber.pit) open.delete(key(middle));
+    if (chamber.lake) open.delete(key(middle));
   }
   return open;
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CELLS, COLS, INITIAL_CREATURES, INITIAL_TUNNELS, ROWS, key } from '../domain/board';
+import { CELLS, COLS, INITIAL_CREATURES, INITIAL_TUNNELS, LAKES, ROWS, key } from '../domain/board';
 import { toPixel } from '../domain/hex';
 import { Token } from './Token';
 
@@ -49,16 +49,20 @@ export function HomeBoard() {
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        <filter id="lake-blur" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
       </defs>
       {CELLS.map((cell) => {
         const id = key(cell);
         const { x, y } = toPixel(cell, SIZE);
         const terrain = tunnels.has(id) ? 'path' : 'blocked';
+        const file = LAKES.has(id) ? 'lake' : `${terrain}/${variants.get(id)![terrain]}`;
         return (
           <image
             key={id}
             className="tile"
-            href={`${import.meta.env.BASE_URL}tiles/${terrain}/${variants.get(id)![terrain]}.png`}
+            href={`${import.meta.env.BASE_URL}tiles/${file}.png`}
             x={x - TILE_SIDE / 2}
             y={y - TILE_SIDE / 2}
             width={TILE_SIDE}
@@ -70,6 +74,7 @@ export function HomeBoard() {
         const id = key(cell);
         const { x, y } = toPixel(cell, SIZE);
         const open = tunnels.has(id);
+        if (LAKES.has(id)) return null;
         return (
           <polygon
             key={id}
@@ -86,6 +91,15 @@ export function HomeBoard() {
               }
             }}
           />
+        );
+      })}
+      {CELLS.filter((cell) => LAKES.has(key(cell))).map((cell) => {
+        const { x, y } = toPixel(cell, SIZE);
+        return (
+          <g key={key(cell)} className="lake-glow" role="img" aria-label={`Hexágono ${key(cell)}: lago`}>
+            <polygon points={corners(x, y)} className="halo" filter="url(#lake-blur)" />
+            <polygon points={corners(x, y)} className="rim" />
+          </g>
         );
       })}
       {/* Encima de todos los hexágonos para que ningún vecino tape a una criatura grande. */}

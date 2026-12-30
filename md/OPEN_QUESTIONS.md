@@ -5,3 +5,4 @@
 - Recursos, costo de invocación y composición del mazo.
 - Reglas de combate y condición de victoria.
 - Dirección de arte de las criaturas.
+- Qué hacen los lagos (hoy son solo un terreno fijo y destacado).

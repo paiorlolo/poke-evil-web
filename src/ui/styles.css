@@ -53,6 +53,41 @@ p {
   outline: none;
 }
 
+.lake-glow {
+  pointer-events: none;
+  animation: lake-pulse 1.8s ease-in-out infinite;
+}
+
+.lake-glow polygon {
+  fill: none;
+}
+
+.lake-glow .halo {
+  stroke: #ff4fb0;
+  stroke-width: 9;
+}
+
+.lake-glow .rim {
+  stroke: #ffc2e4;
+  stroke-width: 1.5;
+}
+
+@keyframes lake-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lake-glow {
+    animation: none;
+  }
+}
+
 .tile,
 .sprite,
 .token {
