@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { CAMPS, CELLS, COLS, INITIAL_CREATURES, INITIAL_TUNNELS, LAKES, ROWS, key } from '../domain/board';
+import { CAMPS, CELLS, COLS, INITIAL_CREATURES, INITIAL_TUNNELS, LAKES, ROWS, TRAINERS, key } from '../domain/board';
 import { toPixel } from '../domain/hex';
 import { PLAYERS, assignOwners } from '../domain/players';
 import { OutlineFilters } from './Outlines';
 import { Token } from './Token';
+import { Trainer } from './Trainer';
 
 const SIZE = 20;
 const WIDTH = Math.sqrt(3) * SIZE * (COLS + 0.5);
@@ -102,6 +103,10 @@ export function HomeBoard() {
         if (dex === undefined || !INITIAL_TUNNELS.has(id)) return null;
         const { x, y } = toPixel(cell, SIZE);
         return <Token key={id} x={x} y={y} dex={dex} owner={owners.get(id)!} />;
+      })}
+      {CELLS.filter((cell) => TRAINERS.has(key(cell))).map((cell) => {
+        const { x, y } = toPixel(cell, SIZE);
+        return <Trainer key={key(cell)} x={x} y={y} player={TRAINERS.get(key(cell))!} />;
       })}
     </svg>
   );

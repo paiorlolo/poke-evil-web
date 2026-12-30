@@ -40,6 +40,18 @@ export const CAMPS: ReadonlyMap<string, PlayerId> = new Map(
   ).map(([col, row, player]) => [key(fromOffset(col, row)), player]),
 );
 
+/** Personaje de cada jugador, en un túnel libre junto a su campamento. */
+export const TRAINERS: ReadonlyMap<string, PlayerId> = new Map(
+  (
+    [
+      [3, 3, 'p1'],
+      [15, 3, 'p2'],
+      [16, 9, 'p3'],
+      [3, 11, 'p4'],
+    ] as const
+  ).map(([col, row, player]) => [key(fromOffset(col, row)), player]),
+);
+
 function initialTunnels(): Set<string> {
   const open = new Set<string>();
   const dig = (center: Hex, radius: number) => {
@@ -67,6 +79,6 @@ export const INITIAL_CREATURES: ReadonlyMap<string, number> = (() => {
     ]),
   );
   // Se quitan después de repartir para que el resto no cambie de lugar.
-  for (const id of CAMPS.keys()) creatures.delete(id);
+  for (const id of [...CAMPS.keys(), ...TRAINERS.keys()]) creatures.delete(id);
   return creatures;
 })();

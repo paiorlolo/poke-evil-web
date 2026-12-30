@@ -34,3 +34,7 @@ Cada jugador tiene tres recursos: Pokeball, Superball y Ultraball, mostrados com
 ## Avatares
 
 Cada jugador tiene un retrato redondo arriba a la derecha de su panel. Los retratos están solo en `public/avatars/` (`p1.png` a `p4.png`, ignorada por git); la versión publicada muestra el número del jugador.
+
+## Personajes
+
+Cada jugador tiene su personaje de cuerpo completo en el tablero, junto a su campamento y con contorno de su color. Las figuras están solo en `public/trainers/` (ignorada por git); la versión publicada muestra un peón.

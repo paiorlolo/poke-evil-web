@@ -240,10 +240,17 @@ p {
 }
 
 .camp,
+.trainer,
+.pawn,
 .tile,
 .sprite,
 .token {
   pointer-events: none;
+}
+
+.pawn {
+  stroke: #231815;
+  stroke-width: 1.5;
 }
 
 .sprite {
