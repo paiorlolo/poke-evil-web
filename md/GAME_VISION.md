@@ -7,6 +7,8 @@ Juego de tablero digital por turnos, para navegador, con persistencia local y si
 - Terreno que se cava o se rellena de tierra, transformando el espacio transitable.
 - Inspiración de género: juegos de mesa de invocación y excavación, con la fantasía de coleccionar criaturas.
 
-Todo el contenido es original: no se usan personajes, nombres, arte ni textos de Pokémon, Cave Evil u otras obras ajenas.
+El repositorio y la página pública no incluyen arte ni textos de terceros.
+
+Para uso local hay sprites de Pokémon en `public/sprites/{dex,formas,megas}/` (`dex/001.png` a `dex/721.png`, numerados por Pokédex). La carpeta está ignorada por git y no se sube; la versión publicada tiene que funcionar sin ella.
 
 Stack: Vite, React, TypeScript, Vitest, GitHub Pages.
