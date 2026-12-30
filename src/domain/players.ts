@@ -4,18 +4,23 @@ export type PlayerId = 'p1' | 'p2' | 'p3' | 'p4';
 /** Dueño de una criatura; las neutrales no son de nadie. */
 export type Owner = PlayerId | 'neutral';
 
+/** `permanent`: pasiva siempre activa. `ready` y `used`: de un solo uso por partida. */
+export type AbilityState = 'permanent' | 'ready' | 'used';
+
 export interface Player {
   id: PlayerId;
   name: string;
   color: string;
+  /** Estado de muestra, hasta definir la habilidad de cada personaje. */
+  ability: AbilityState;
 }
 
 /** Jugadores de la partida de muestra (hasta `MAX_PLAYERS`). */
 export const PLAYERS: readonly Player[] = [
-  { id: 'p1', name: 'Jugador 1', color: '#ff3b3b' },
-  { id: 'p2', name: 'Jugador 2', color: '#ffd21f' },
-  { id: 'p3', name: 'Jugador 3', color: '#2f7bff' },
-  { id: 'p4', name: 'Jugador 4', color: '#2fd15a' },
+  { id: 'p1', name: 'Jugador 1', color: '#ff3b3b', ability: 'permanent' },
+  { id: 'p2', name: 'Jugador 2', color: '#ffd21f', ability: 'ready' },
+  { id: 'p3', name: 'Jugador 3', color: '#2f7bff', ability: 'used' },
+  { id: 'p4', name: 'Jugador 4', color: '#2fd15a', ability: 'ready' },
 ];
 
 export const NEUTRAL_COLOR = '#ffffff';

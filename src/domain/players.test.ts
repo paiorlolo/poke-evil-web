@@ -6,6 +6,10 @@ describe('jugadores', () => {
     expect(PLAYERS.length).toBeLessThanOrEqual(MAX_PLAYERS);
   });
 
+  it('muestra los tres estados de habilidad', () => {
+    expect(new Set(PLAYERS.map((player) => player.ability)).size).toBe(3);
+  });
+
   it('reparte las criaturas entre jugadores y neutrales', () => {
     const owners = assignOwners(47);
     const count = (id: string) => owners.filter((owner) => owner === id).length;

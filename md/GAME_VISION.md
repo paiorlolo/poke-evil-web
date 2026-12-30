@@ -38,3 +38,7 @@ Cada jugador tiene un retrato redondo arriba a la derecha de su panel. Los retra
 ## Personajes
 
 Cada jugador tiene su personaje de cuerpo completo en el tablero, junto a su campamento y con contorno de su color. Las figuras están solo en `public/trainers/` (ignorada por git); la versión publicada muestra un peón.
+
+## Habilidades de personaje
+
+Cada personaje tiene una habilidad, señalizada en un círculo a la izquierda de su avatar. Hay dos tipos: pasiva permanente (símbolo ∞) y de un solo uso por partida (luz verde que se apaga al usarla).

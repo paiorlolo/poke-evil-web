@@ -96,7 +96,7 @@ body {
 .player {
   border: 2px solid var(--player-color);
   border-radius: 10px;
-  padding: 0.6rem 0.75rem;
+  padding: 0.6rem 0.5rem;
   background: #1d1713;
   display: grid;
   gap: 0.4rem;
@@ -106,13 +106,52 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.35rem;
+  gap: 0.25rem;
+}
+
+.player-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ability {
+  flex: none;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #5a4c3f;
+  border-radius: 50%;
+  background: #0f0b09;
+  color: #eadfcb;
+  font: 700 1.05rem/1 system-ui, sans-serif;
+}
+
+.ability.ready {
+  cursor: pointer;
+  border-color: #7dffa0;
+}
+
+.ability .light {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #35302b;
+}
+
+.ability.ready .light {
+  background: #3dff6e;
+  box-shadow: 0 0 8px 2px rgb(61 255 110 / 80%);
 }
 
 .avatar {
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   overflow: hidden;
   border: 2px solid var(--player-color);
   border-radius: 50%;
@@ -134,7 +173,7 @@ body {
   min-width: 0;
   text-align: left;
   white-space: nowrap;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   letter-spacing: 0;
   text-transform: uppercase;
   color: var(--player-color);

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { PLAYERS } from '../domain/players';
+import { Ability } from './Ability';
 import { Avatar } from './Avatar';
 import { Resources, type ResourceCounts } from './Resources';
 
@@ -18,7 +19,10 @@ export function PlayersPanel() {
         >
           <div className="player-head">
             <h2>{player.name}</h2>
-            <Avatar id={player.id} name={player.name} />
+            <div className="player-badges">
+              <Ability initial={player.ability} />
+              <Avatar id={player.id} name={player.name} />
+            </div>
           </div>
           {/* Escuadrones: espacio reservado, se define más adelante. */}
           <Resources counts={SAMPLE_COUNTS} />
