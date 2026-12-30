@@ -17,7 +17,7 @@ Stack: Vite, React, TypeScript, Vitest, GitHub Pages.
 
 ## Jugadores
 
-- Hasta 4 jugadores; la muestra tiene 3: rojo, amarillo y azul. Las criaturas neutrales llevan contorno blanco.
+- Hasta 4 jugadores; la muestra tiene 4: rojo, amarillo, azul y verde. Las criaturas neutrales llevan contorno blanco.
 - Cada jugador tiene un campamento (fogata) con contorno de su color. En la muestra es camino fijo.
 - Un panel superior muestra a cada jugador, con espacio para recursos y escuadrones (contenido pendiente).
 

@@ -15,6 +15,7 @@ export const PLAYERS: readonly Player[] = [
   { id: 'p1', name: 'Jugador 1', color: '#ff3b3b' },
   { id: 'p2', name: 'Jugador 2', color: '#ffd21f' },
   { id: 'p3', name: 'Jugador 3', color: '#2f7bff' },
+  { id: 'p4', name: 'Jugador 4', color: '#2fd15a' },
 ];
 
 export const NEUTRAL_COLOR = '#ffffff';

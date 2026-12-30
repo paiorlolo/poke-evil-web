@@ -11,6 +11,6 @@ describe('jugadores', () => {
     const count = (id: string) => owners.filter((owner) => owner === id).length;
     expect(owners).toHaveLength(47);
     expect(count('neutral')).toBe(9);
-    for (const player of PLAYERS) expect(count(player.id)).toBeGreaterThanOrEqual(12);
+    for (const player of PLAYERS) expect(count(player.id)).toBeGreaterThanOrEqual(9);
   });
 });

@@ -35,6 +35,7 @@ export const CAMPS: ReadonlyMap<string, PlayerId> = new Map(
       [2, 3, 'p1'],
       [16, 3, 'p2'],
       [17, 9, 'p3'],
+      [2, 11, 'p4'],
     ] as const
   ).map(([col, row, player]) => [key(fromOffset(col, row)), player]),
 );
