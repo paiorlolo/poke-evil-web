@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { PLAYERS } from '../domain/players';
+import { Avatar } from './Avatar';
 import { Resources, type ResourceCounts } from './Resources';
 
 /** Valores de muestra hasta que existan las reglas de recursos. */
@@ -15,7 +16,10 @@ export function PlayersPanel() {
           className="player"
           style={{ '--player-color': player.color } as CSSProperties}
         >
-          <h2>{player.name}</h2>
+          <div className="player-head">
+            <h2>{player.name}</h2>
+            <Avatar id={player.id} name={player.name} />
+          </div>
           {/* Escuadrones: espacio reservado, se define más adelante. */}
           <Resources counts={SAMPLE_COUNTS} />
           <div className="slot">Escuadrones</div>

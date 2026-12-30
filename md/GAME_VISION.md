@@ -30,3 +30,7 @@ Toda carta del juego tiene las esquinas redondeadas (`--card-radius` en `src/ui/
 ## Recursos
 
 Cada jugador tiene tres recursos: Pokeball, Superball y Ultraball, mostrados como número e icono sobre el color del jugador. La Masterball no se usa por ahora. Los iconos están solo en `public/balls/` (ignorada por git); la versión publicada muestra puntos de color.
+
+## Avatares
+
+Cada jugador tiene un retrato redondo arriba a la derecha de su panel. Los retratos están solo en `public/avatars/` (`p1.png` a `p4.png`, ignorada por git); la versión publicada muestra el número del jugador.
