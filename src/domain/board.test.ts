@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { CELLS, COLS, CREATURES, INITIAL_CREATURES, INITIAL_TUNNELS, ROWS, key } from './board';
+import { distance, fromOffset, line } from './hex';
+
+describe('tablero', () => {
+  it('es un rectángulo sin hexágonos repetidos', () => {
+    expect(new Set(CELLS.map(key)).size).toBe(COLS * ROWS);
+  });
+
+  it('une dos hexágonos con pasos contiguos', () => {
+    const path = line(fromOffset(10, 6), fromOffset(3, 3));
+    path.slice(1).forEach((step, i) => expect(distance(path[i]!, step)).toBe(1));
+    expect(path.at(-1)).toEqual(fromOffset(3, 3));
+  });
+
+  it('pone cada criatura en un túnel distinto', () => {
+    expect(INITIAL_CREATURES.size).toBe(CREATURES);
+    for (const id of INITIAL_CREATURES.keys()) expect(INITIAL_TUNNELS.has(id)).toBe(true);
+  });
+});

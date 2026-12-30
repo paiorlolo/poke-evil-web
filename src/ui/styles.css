@@ -34,29 +34,45 @@ p {
 }
 
 .board {
-  width: min(100%, 440px);
+  width: min(100%, 1200px);
+  background: #17130f;
 }
 
 .cell {
   cursor: pointer;
-  stroke-width: 2;
+  stroke-width: 1;
   transition: fill 0.2s;
 }
 
 .cell.earth {
-  fill: #4a3224;
-  stroke: #2b1c13;
+  fill: #2a2420;
+  stroke: #4d433b;
 }
 
 .cell.tunnel {
-  fill: #c08a4e;
-  stroke: #e8a13c;
+  fill: #b7a995;
+  stroke: #7d6f5f;
 }
 
 .cell:hover,
 .cell:focus-visible {
   stroke: #fff3da;
   outline: none;
+}
+
+.sprite,
+.token {
+  pointer-events: none;
+}
+
+.sprite {
+  image-rendering: pixelated;
+}
+
+.token {
+  fill: #2b1c13;
+  stroke: #fff3da;
+  stroke-width: 2;
 }
 
 .hint {

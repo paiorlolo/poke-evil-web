@@ -1,0 +1,51 @@
+import { distance, fromOffset, line, type Hex } from './hex';
+
+export const COLS = 21;
+export const ROWS = 13;
+export const CREATURES = 50;
+
+export const key = ({ q, r }: Hex) => `${q},${r}`;
+
+export const CELLS: Hex[] = Array.from({ length: ROWS }, (_, row) =>
+  Array.from({ length: COLS }, (_, col) => fromOffset(col, row)),
+).flat();
+
+const CENTER = fromOffset(10, 6);
+
+/** Cámaras unidas a la caverna central. Las de `pit` dejan roca en el medio. */
+const CHAMBERS = [
+  { col: 3, row: 3, radius: 2, pit: false },
+  { col: 16, row: 2, radius: 2, pit: false },
+  { col: 17, row: 9, radius: 2, pit: false },
+  { col: 9, row: 1, radius: 1, pit: true },
+  { col: 3, row: 10, radius: 1, pit: true },
+  { col: 11, row: 11, radius: 1, pit: true },
+];
+
+function initialTunnels(): Set<string> {
+  const open = new Set<string>();
+  const dig = (center: Hex, radius: number) => {
+    for (const cell of CELLS) if (distance(cell, center) <= radius) open.add(key(cell));
+  };
+  dig(CENTER, 2);
+  for (const chamber of CHAMBERS) {
+    const middle = fromOffset(chamber.col, chamber.row);
+    for (const step of line(CENTER, middle)) open.add(key(step));
+    dig(middle, chamber.radius);
+    if (chamber.pit) open.delete(key(middle));
+  }
+  return open;
+}
+
+export const INITIAL_TUNNELS = initialTunnels();
+
+/** Criaturas de muestra (Pokédex 1 a 50) repartidas de forma pareja por los túneles. */
+export const INITIAL_CREATURES: ReadonlyMap<string, number> = (() => {
+  const open = CELLS.map(key).filter((id) => INITIAL_TUNNELS.has(id));
+  return new Map(
+    Array.from({ length: CREATURES }, (_, i) => [
+      open[Math.floor((i * open.length) / CREATURES)]!,
+      i + 1,
+    ]),
+  );
+})();
