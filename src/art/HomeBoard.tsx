@@ -6,8 +6,8 @@ import { Token } from './Token';
 const SIZE = 20;
 const WIDTH = Math.sqrt(3) * SIZE * (COLS + 0.5);
 const HEIGHT = SIZE * (1.5 * ROWS + 0.5);
-/** Cada tile es un cuadrado de 840px cuyo hexágono mide 686px de ancho. */
-const TILE_SIDE = (Math.sqrt(3) * SIZE * 840) / 686;
+/** Cada tile es un cuadrado de 840px cuyo hexágono mide 628px de ancho. */
+const TILE_SIDE = (Math.sqrt(3) * SIZE * 840) / 628;
 const TILE_VARIANTS = 10;
 const VIEW_BOX = `${(-Math.sqrt(3) * SIZE) / 2} ${-SIZE} ${WIDTH} ${HEIGHT}`;
 
@@ -21,12 +21,12 @@ function corners(cx: number, cy: number): string {
 
 const randomVariant = () => Math.floor(Math.random() * TILE_VARIANTS);
 
-/** Muestra de la portada: cada hexágono alterna entre nubes (no transitable) y pradera. */
+/** Muestra de la portada: cada hexágono alterna entre montaña (no transitable) y pradera. */
 export function HomeBoard() {
   const [tunnels, setTunnels] = useState(() => new Set(INITIAL_TUNNELS));
   // Se sortea una vez por visita, así cada hexágono conserva su dibujo al cambiar y volver.
   const [variants] = useState(
-    () => new Map(CELLS.map((cell) => [key(cell), { clouds: randomVariant(), meadow: randomVariant() }])),
+    () => new Map(CELLS.map((cell) => [key(cell), { blocked: randomVariant(), path: randomVariant() }])),
   );
 
   const toggle = (id: string) =>
@@ -41,7 +41,7 @@ export function HomeBoard() {
       {CELLS.map((cell) => {
         const id = key(cell);
         const { x, y } = toPixel(cell, SIZE);
-        const terrain = tunnels.has(id) ? 'meadow' : 'clouds';
+        const terrain = tunnels.has(id) ? 'path' : 'blocked';
         return (
           <image
             key={id}
@@ -65,7 +65,7 @@ export function HomeBoard() {
             className="cell"
             role="button"
             tabIndex={0}
-            aria-label={`Hexágono ${id}: ${open ? 'camino' : 'nubes'}`}
+            aria-label={`Hexágono ${id}: ${open ? 'camino' : 'montaña'}`}
             onClick={() => toggle(id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
