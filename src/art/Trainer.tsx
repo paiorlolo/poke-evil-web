@@ -4,8 +4,8 @@ import { ownerColor } from './Outlines';
 
 /** Las figuras viven en `public/trainers/`, fuera de git: solo se piden en desarrollo. */
 const LOCAL_TRAINERS = import.meta.env.DEV;
-/** Caja de la figura: más alta que un hexágono, con los pies apoyados en él. */
-const SIDE = 70;
+/** Caja de la figura: la altura de un hexágono, sobresaliendo apenas por arriba. */
+const SIDE = 42;
 const FEET = 18;
 
 /** Personaje de un jugador. Sin imagen disponible se dibuja un peón de su color. */
