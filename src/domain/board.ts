@@ -1,84 +1,72 @@
-import { distance, fromOffset, line, type Hex } from './hex';
+import { fromOffset, type Hex } from './hex';
 import type { PlayerId } from './players';
-
-export const COLS = 21;
-export const ROWS = 13;
-export const CREATURES = 50;
+import { FOUR_PLAYER_ROWS, THREE_PLAYER_ROWS, TWO_PLAYER_ROWS } from './mapDrawings';
 
 export const key = ({ q, r }: Hex) => `${q},${r}`;
 
-export const CELLS: Hex[] = Array.from({ length: ROWS }, (_, row) =>
-  Array.from({ length: COLS }, (_, col) => fromOffset(col, row)),
-).flat();
+const rectangle = (cols: number, rows: number): Hex[] =>
+  Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => fromOffset(col, row))).flat();
 
-const CENTER = fromOffset(10, 6);
+const TRAINER_SPOTS_2 = [
+  [2, 11, 'p1'],
+  [21, 9, 'p3'],
+] as const;
 
-/** Cámaras unidas a la caverna central. Las de `lake` tienen un lago en el medio. */
-const CHAMBERS = [
-  { col: 3, row: 3, radius: 2, lake: false },
-  { col: 16, row: 2, radius: 2, lake: false },
-  { col: 17, row: 9, radius: 2, lake: false },
-  { col: 9, row: 1, radius: 1, lake: true },
-  { col: 3, row: 10, radius: 1, lake: true },
-  { col: 11, row: 11, radius: 1, lake: true },
-];
+const TRAINER_SPOTS_4 = [
+  [4, 14, 'p1'],
+  [17, 2, 'p2'],
+  [21, 15, 'p3'],
+  [7, 23, 'p4'],
+] as const;
 
-/** Lagos: no son transitables y no se cavan ni se rellenan. */
-export const LAKES: ReadonlySet<string> = new Set(
-  CHAMBERS.filter((chamber) => chamber.lake).map(({ col, row }) => key(fromOffset(col, row))),
-);
+const TRAINER_SPOTS_3 = [
+  [7, 4, 'p1'],
+  [21, 14, 'p2'],
+  [7, 22, 'p3'],
+] as const;
 
-/** Campamentos (fogatas) de cada jugador: son camino fijo y no tienen criatura. */
-export const CAMPS: ReadonlyMap<string, PlayerId> = new Map(
-  (
-    [
-      [2, 3, 'p1'],
-      [16, 3, 'p2'],
-      [17, 9, 'p3'],
-      [2, 11, 'p4'],
-    ] as const
-  ).map(([col, row, player]) => [key(fromOffset(col, row)), player]),
-);
-
-/** Personaje de cada jugador, en un túnel libre junto a su campamento. */
-export const TRAINERS: ReadonlyMap<string, PlayerId> = new Map(
-  (
-    [
-      [3, 3, 'p1'],
-      [15, 3, 'p2'],
-      [16, 9, 'p3'],
-      [3, 11, 'p4'],
-    ] as const
-  ).map(([col, row, player]) => [key(fromOffset(col, row)), player]),
-);
-
-function initialTunnels(): Set<string> {
-  const open = new Set<string>();
-  const dig = (center: Hex, radius: number) => {
-    for (const cell of CELLS) if (distance(cell, center) <= radius) open.add(key(cell));
-  };
-  dig(CENTER, 2);
-  for (const chamber of CHAMBERS) {
-    const middle = fromOffset(chamber.col, chamber.row);
-    for (const step of line(CENTER, middle)) open.add(key(step));
-    dig(middle, chamber.radius);
-    if (chamber.lake) open.delete(key(middle));
-  }
-  return open;
+/** El terreno con el que empieza una partida. */
+export interface GameMap {
+  cols: number;
+  rows: number;
+  cells: readonly Hex[];
+  /** Lo excavado. */
+  tunnels: ReadonlySet<string>;
+  /** Montaña que nunca se excava ni se derrumba. */
+  bedrock: ReadonlySet<string>;
+  lakes: ReadonlySet<string>;
+  camps: ReadonlyMap<string, PlayerId>;
+  /** Dónde empieza cada personaje. */
+  trainers: ReadonlyMap<string, PlayerId>;
 }
 
-export const INITIAL_TUNNELS = initialTunnels();
+/** Arma un mapa dibujado como texto (ver `mapDrawings.ts`); `trainers` en columna y fila. */
+function parseMap(drawing: readonly string[], trainers: readonly (readonly [number, number, PlayerId])[]): GameMap {
+  const rows = drawing.length;
+  const cols = drawing[0]!.length;
+  const where = (letters: string) =>
+    drawing.flatMap((line, row) =>
+      [...line].flatMap((letter, col) => (letters.includes(letter) ? [{ id: key(fromOffset(col, row)), letter }] : [])),
+    );
+  const ids = (letters: string) => new Set(where(letters).map(({ id }) => id));
+  return {
+    cols,
+    rows,
+    cells: rectangle(cols, rows),
+    // Las fogatas están sobre terreno transitable.
+    tunnels: ids('o1234'),
+    bedrock: ids('#'),
+    lakes: ids('L'),
+    camps: new Map(where('1234').map(({ id, letter }) => [id, `p${letter}` as PlayerId])),
+    trainers: new Map(trainers.map(([col, row, player]) => [key(fromOffset(col, row)), player])),
+  };
+}
 
-/** Criaturas de muestra (Pokédex 1 a 50) repartidas por los túneles, salvo donde hay un campamento. */
-export const INITIAL_CREATURES: ReadonlyMap<string, number> = (() => {
-  const open = CELLS.map(key).filter((id) => INITIAL_TUNNELS.has(id));
-  const creatures = new Map(
-    Array.from({ length: CREATURES }, (_, i) => [
-      open[Math.floor((i * open.length) / CREATURES)]!,
-      i + 1,
-    ]),
-  );
-  // Se quitan después de repartir para que el resto no cambie de lugar.
-  for (const id of [...CAMPS.keys(), ...TRAINERS.keys()]) creatures.delete(id);
-  return creatures;
-})();
+export const THREE_PLAYER_MAP: GameMap = parseMap(THREE_PLAYER_ROWS, TRAINER_SPOTS_3);
+
+export const FOUR_PLAYER_MAP: GameMap = parseMap(FOUR_PLAYER_ROWS, TRAINER_SPOTS_4);
+
+export const TWO_PLAYER_MAP: GameMap = parseMap(TWO_PLAYER_ROWS, TRAINER_SPOTS_2);
+
+export const mapFor = (players: number): GameMap =>
+  players === 2 ? TWO_PLAYER_MAP : players === 3 ? THREE_PLAYER_MAP : FOUR_PLAYER_MAP;

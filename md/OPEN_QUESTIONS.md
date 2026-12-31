@@ -1,9 +1,26 @@
 # Preguntas abiertas
 
 - Cantidad de jugadores y modo (hot-seat, contra IA).
-- Tamaño del tablero (la muestra usa 21×13, hexágonos con la punta hacia arriba, caverna central y ramales) y ubicación inicial de cámaras.
 - Recursos, costo de invocación y composición del mazo.
 - Reglas de combate y condición de victoria.
 - Dirección de arte de las criaturas.
 - Qué hacen los lagos (hoy son solo un terreno fijo y destacado).
 - Qué hace la habilidad de cada personaje y de qué tipo es (la muestra reparte los estados solo para verlos).
+- Para qué se usan los iconos `trash.png`, `wings.png`, `cd.png` y los de bayas, que no figuran en la estructura de cartas de Pokémon.
+- Estructura de las cartas que no son de Pokémon.
+- Intercambio de carta por recurso: la carta va al descarte de su mazo (definido). Falta definir si hay un límite por turno.
+- Invocación: ¿Hay límite de invocaciones por turno? ¿Dónde queda la carta mientras la criatura está en juego (hoy solo sale de la mano)?
+- Habilidades de personaje: cómo se resuelven las de Sabrina y Blaine.
+- Robar cartas (del mazo o del descarte): hoy es libre. Falta definir cuándo se puede, con qué coste y si hay límite de mano.
+- Fogatas al mover: hoy son un obstáculo. Confirmar si se pueden atravesar u ocupar.
+- Movimiento: hoy no hay límite de movimientos por turno.
+- Excavar / derrumbar: cómo se completan, sobre qué hexágono actúan y qué sucede al terminar.
+- Si otro escuadrón se une a uno que está excavando, hoy la excavación sigue.
+- Línea de tiempo: qué pasa al llegar al último paso (hoy el marcador se queda ahí).
+- Derrumbar: ¿cuenta un hexágono excavado que tiene un escuadrón encima? Hoy sí. ¿Lagos y fogatas? Hoy no cuentan.
+- Gigantamax: qué hace y cómo se elige.
+- Turnos: ¿qué se puede hacer en un turno y qué lo limita? ¿Se roba una carta al empezar?
+- XP: cómo se gana y para qué sirve.
+- Excavar y derrumbar: ver «Por definir» en `md/EXCAVATION.md`.
+- Línea de tiempo: ¿qué pasa al llegar al último paso (Dynamax)? ¿Tiene relación con la opción Gigantamax?
+- Huevos: cómo se atacan y destruyen, y qué pasa con los escuadrones del jugador eliminado.

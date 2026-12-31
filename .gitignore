@@ -6,3 +6,7 @@ public/cards/
 public/balls/
 public/avatars/
 public/trainers/
+public/card-icons/
+public/badges/
+public/eggs/
+*.tsbuildinfo

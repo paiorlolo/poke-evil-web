@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { PLAYERS, type PlayerId } from '../domain/players';
-import { ownerColor } from './Outlines';
+import { trainerUnit, type TrainerId } from '../domain/characters';
+import type { PlayerId } from '../domain/players';
+import { usePlayer } from '../ui/players';
 
 /** Las figuras viven en `public/trainers/`, fuera de git: solo se piden en desarrollo. */
 const LOCAL_TRAINERS = import.meta.env.DEV;
@@ -8,14 +9,26 @@ const LOCAL_TRAINERS = import.meta.env.DEV;
 const SIDE = 42;
 const FEET = 18;
 
-/** Personaje de un jugador. Sin imagen disponible se dibuja un peón de su color. */
-export function Trainer({ x, y, player }: { x: number; y: number; player: PlayerId }) {
+/** James y Jessie juntos se ven como una sola figura. */
+export type FigureId = TrainerId | 'team-rocket';
+
+/** Qué figura representa a los entrenadores de un escuadrón; `undefined` si no tiene. */
+export function figureOf(trainers: readonly TrainerId[]): FigureId | undefined {
+  return trainers.includes('james') && trainers.includes('jessie') ? 'team-rocket' : trainers[0];
+}
+
+/** Entrenador en el mapa. Sin imagen disponible se dibuja un peón del color de su jugador. */
+export function Trainer({ x, y, player, id }: { x: number; y: number; player: PlayerId; id: FigureId }) {
   const [missing, setMissing] = useState(false);
-  const label = `Personaje del ${PLAYERS.find((p) => p.id === player)!.name}`;
+  const { name, character, color } = usePlayer(player);
+  const label =
+    id === character
+      ? `Personaje del ${name}`
+      : `${id === 'team-rocket' ? 'Equipo Rocket' : trainerUnit(id).name} (${name})`;
 
   if (!LOCAL_TRAINERS || missing) {
     return (
-      <g className="pawn" role="img" aria-label={label} fill={ownerColor(player)}>
+      <g className="pawn" role="img" aria-label={label} fill={color}>
         <path d={`M ${x - 9} ${y + 10} L ${x} ${y - 6} L ${x + 9} ${y + 10} Z`} />
         <circle cx={x} cy={y - 7} r={5} />
       </g>
@@ -26,7 +39,7 @@ export function Trainer({ x, y, player }: { x: number; y: number; player: Player
       className="trainer"
       role="img"
       aria-label={label}
-      href={`${import.meta.env.BASE_URL}trainers/${player}.png`}
+      href={`${import.meta.env.BASE_URL}trainers/${id}.png`}
       x={x - SIDE / 2}
       y={y + FEET - SIDE}
       width={SIDE}

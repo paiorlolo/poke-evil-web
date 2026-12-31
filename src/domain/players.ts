@@ -1,40 +1,63 @@
+import { characterOf, type CharacterId } from './characters';
+import type { Squad } from './squads';
+
+export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 
+/** El lugar del jugador en la mesa: define su fogata. */
 export type PlayerId = 'p1' | 'p2' | 'p3' | 'p4';
 /** Dueño de una criatura; las neutrales no son de nadie. */
 export type Owner = PlayerId | 'neutral';
 
+export type PlayerColor = 'rojo' | 'amarillo' | 'azul' | 'verde';
+
+export const PLAYER_COLORS: Record<PlayerColor, string> = {
+  rojo: '#ff3b3b',
+  amarillo: '#ffd21f',
+  azul: '#2f7bff',
+  verde: '#2fd15a',
+};
+
+export const NEUTRAL_COLOR = '#ffffff';
+
 /** `permanent`: pasiva siempre activa. `ready` y `used`: de un solo uso por partida. */
 export type AbilityState = 'permanent' | 'ready' | 'used';
+
+/** Lo que se elige de cada jugador al configurar la partida. */
+export interface PlayerPick {
+  character: CharacterId;
+  color: PlayerColor;
+}
 
 export interface Player {
   id: PlayerId;
   name: string;
+  character: CharacterId;
+  colorId: PlayerColor;
   color: string;
-  /** Estado de muestra, hasta definir la habilidad de cada personaje. */
   ability: AbilityState;
+  /** Escuadrones en juego además del E al empezar la partida. */
+  squads: readonly Squad[];
+  /** Su personaje permite un escuadrón más. */
+  extraSquad?: boolean;
 }
 
-/** Jugadores de la partida de muestra (hasta `MAX_PLAYERS`). */
-export const PLAYERS: readonly Player[] = [
-  { id: 'p1', name: 'Jugador 1', color: '#ff3b3b', ability: 'permanent' },
-  { id: 'p2', name: 'Jugador 2', color: '#ffd21f', ability: 'ready' },
-  { id: 'p3', name: 'Jugador 3', color: '#2f7bff', ability: 'used' },
-  { id: 'p4', name: 'Jugador 4', color: '#2fd15a', ability: 'ready' },
-];
+/** De a dos se sientan en fogatas opuestas. */
+const SEATS: Record<number, readonly PlayerId[]> = {
+  2: ['p1', 'p3'],
+  3: ['p1', 'p2', 'p3'],
+  4: ['p1', 'p2', 'p3', 'p4'],
+};
 
-export const NEUTRAL_COLOR = '#ffffff';
-
-/** Reparte `count` criaturas: una de cada cinco queda neutral y el resto se divide en partes parejas. */
-export function assignOwners(count: number, random: () => number = Math.random): Owner[] {
-  const neutrals = Math.floor(count / 5);
-  const owners: Owner[] = Array.from({ length: count }, (_, i) =>
-    i < neutrals ? 'neutral' : PLAYERS[(i - neutrals) % PLAYERS.length]!.id,
-  );
-  // Fisher-Yates
-  for (let i = owners.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [owners[i], owners[j]] = [owners[j]!, owners[i]!];
-  }
-  return owners;
+export function createPlayers(picks: readonly PlayerPick[]): Player[] {
+  return picks.map(({ character, color }, i) => ({
+    id: SEATS[picks.length]![i]!,
+    name: `Jugador ${i + 1}`,
+    character,
+    colorId: color,
+    color: PLAYER_COLORS[color],
+    ability: characterOf(character).permanent ? 'permanent' : 'ready',
+    squads: [],
+    extraSquad: characterOf(character).extraSquad,
+  }));
 }

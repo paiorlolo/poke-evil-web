@@ -1,0 +1,2 @@
+﻿mazo;nombre;dex;copias;movimiento;mochila;usos;alcance_tipo;alcance;magia;excavacion;tamaño;atq;vit;atq_esp;def;vel;def_esp;habilidad_momento;habilidad_texto;habilidad_efecto;coste_pokeball;coste_superball;coste_ultraball;keywords
+pokeball;Corsola;222;1;3;3;2;rango;3;si;3;grande;2;2;2;6;2;2;Combate;Si es derrotado en manos de un oponente, se clava a un Pokémon en una escuadra enemiga adyacente.;-3 ATQ (permanente).;1;2;1;Gore, Hongo, Humanoide

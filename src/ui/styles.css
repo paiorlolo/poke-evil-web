@@ -7,23 +7,31 @@
   --card-radius: 10px;
 }
 
+/* Todo entra en la ventana: la página no tiene scroll. */
+html,
 body {
   margin: 0;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 .home {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  /* A la izquierda queda la columna de mazos. */
-  padding: 2rem 1rem 2rem calc(var(--card-length) * 0.75 + 1.5rem);
-  --card-length: clamp(110px, 16vw, 230px);
+  gap: 0.6rem;
+  /* A la izquierda queda la columna de mazos y a la derecha, la de jugadores. */
+  padding: 0.6rem calc(var(--panel-width) + 1.2rem) 0 calc(var(--card-length) * 0.91 + 1rem);
+  --panel-width: min(18.2rem, 20vw);
+  --card-length: clamp(70px, min(16vw, 22vh), 230px);
+  --card-height: clamp(126px, 25.2vh, 266px);
+  /* La mano asoma por el borde inferior: el resto de cada carta se ve al ampliarla. */
+  --card-visible: 0.62;
   text-align: center;
 }
 
@@ -37,11 +45,38 @@ body {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 1.75rem;
+  gap: 0.6rem;
+}
+
+/* El descarte queda debajo del mazo, corrido hacia abajo para que asome. */
+.pile {
+  --card-thickness: calc(var(--card-length) * 5 / 7);
+  position: relative;
+  width: var(--card-length);
+  height: calc(var(--card-thickness) + var(--card-length) * 0.36);
+}
+
+.discard {
+  position: absolute;
+  left: 16%;
+  bottom: 0;
+  width: var(--card-length);
+  height: calc(var(--card-length) * 5 / 7);
+  rotate: 3deg;
+}
+
+/* Acostada como el mazo. */
+.discard .pokemon-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--card-length) * 5 / 7);
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .deck {
-  --card-thickness: calc(var(--card-length) * 9 / 16);
+  position: relative;
+  --card-thickness: calc(var(--card-length) * 5 / 7);
   width: var(--card-length);
   height: var(--card-thickness);
   border-radius: var(--card-radius);
@@ -64,6 +99,9 @@ body {
   height: 100%;
   overflow: hidden;
   border-radius: var(--card-radius);
+}
+
+.card.plain {
   background: var(--deck-color);
 }
 
@@ -87,9 +125,13 @@ body {
 }
 
 .players {
-  width: min(100%, 1200px);
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  z-index: 4;
+  translate: 0 -50%;
+  width: var(--panel-width);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 0.75rem;
 }
 
@@ -116,6 +158,7 @@ body {
 }
 
 .ability {
+  position: relative;
   flex: none;
   box-sizing: border-box;
   width: 1.5rem;
@@ -132,7 +175,6 @@ body {
 }
 
 .ability.ready {
-  cursor: pointer;
   border-color: #7dffa0;
 }
 
@@ -142,16 +184,19 @@ body {
   top: -0.1em;
 }
 
+/* Ocupa todo el interior del botón, así su centro es el del círculo. */
 .ability .light {
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: 50%;
-  background: #35302b;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #35302b;
 }
 
 .ability.ready .light {
-  background: #3dff6e;
-  box-shadow: 0 0 8px 2px rgb(61 255 110 / 80%);
+  fill: #3dff6e;
+  filter: drop-shadow(0 0 4px rgb(61 255 110 / 80%));
 }
 
 .avatar {
@@ -213,24 +258,114 @@ body {
 .resources .dot {
   width: 1.3rem;
   height: 1.3rem;
+  /* El icono de la mano no es cuadrado. */
+  object-fit: contain;
 }
 
-.resources .dot {
+.resources .dot,
+.trade-zone .dot {
+  display: inline-block;
   box-sizing: border-box;
   border-radius: 50%;
   border: 2px solid #231815;
   background: var(--dot-color);
 }
 
-.slot {
-  min-height: 2.5rem;
+.squads {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  /* Alto fijo, con lugar para el número y dos renglones de iconos. */
+  grid-template-rows: 4.1rem;
+  gap: 2px;
+}
+
+/* La misma forma que las viñetas superiores de las cartas. Vacía es corta; con Pokémon llena la fila. */
+.squad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  min-width: 0;
+  height: 2.2rem;
+  overflow: hidden;
+  /* Encogerse es inmediato; crecer espera a que llegue el Pokémon (ver `.squad.filled`). */
+  transition: height 0.3s ease, background-color 0.3s ease;
+  border-radius: 2px 2px 8px 8px;
+  background: #3a342f;
+  color: #7d746b;
+  font: 900 1rem/1 system-ui, sans-serif;
+}
+
+.squad > span {
   display: flex;
   align-items: center;
+  flex: none;
+  height: 2.2rem;
+  transition: height 0.3s ease;
+}
+
+.squad.filled {
+  height: 4.1rem;
+  transition:
+    height 0.35s ease 0.45s,
+    background-color 0.3s ease;
+}
+
+.squad.filled > span {
+  height: 1.6rem;
+  transition-delay: 0.45s;
+}
+
+/* Siluetas de tamaño apoyadas sobre una misma línea, con el alto proporcional al tamaño. */
+.squad ul {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  border: 1px dashed #5a4c3f;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  opacity: 0.6;
+  align-content: flex-start;
+  align-items: flex-end;
+  gap: 1px 2px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.squad ul li {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  font: 800 0.65rem/1 system-ui, sans-serif;
+}
+
+.squad img {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 70%));
+}
+
+.squad .size-infimo img {
+  height: 0.6rem;
+}
+
+.squad .size-chico img {
+  height: 0.85rem;
+}
+
+.squad .size-mediano img {
+  height: 1.1rem;
+}
+
+.squad .size-grande img {
+  height: 1.4rem;
+}
+
+.squad.active {
+  background: var(--player-color);
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
 }
 
 p {
@@ -239,7 +374,12 @@ p {
 
 .board-panel {
   position: relative;
-  width: min(100%, 1200px);
+  width: 100%;
+  /* El tablero ocupa el alto que dejan la línea de tiempo y la mano. */
+  flex: 1 1 0;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
   border: 2px solid #4d433b;
   border-radius: 10px;
   overflow: hidden;
@@ -247,15 +387,32 @@ p {
 }
 
 .board-view {
-  max-height: max(320px, 68vh);
+  flex: 1;
+  min-height: 0;
+  display: flex;
   overflow: auto;
   scrollbar-width: none;
+}
+
+.board-view [data-free] {
+  cursor: grab;
+}
+
+.board-view.dragging,
+.board-view.dragging * {
+  cursor: grabbing;
 }
 
 /* `margin: auto` centra el tablero cuando entra entero en el panel. */
 .board {
   display: block;
+  flex: none;
   margin: auto;
+}
+
+/* Alejado entra todo: no hay nada que arrastrar. */
+.board-view.far [data-free] {
+  cursor: default;
 }
 
 .pan {
@@ -270,13 +427,30 @@ p {
   border-radius: 50%;
   background: rgb(20 15 12 / 85%);
   color: #e8a13c;
-  font: 700 1.8rem/1 system-ui, sans-serif;
   cursor: pointer;
 }
 
-.pan span {
-  position: relative;
-  top: -0.1em;
+.pan svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* El dibujo apunta a la derecha; las demás direcciones lo giran. */
+.pan.left svg {
+  transform: rotate(180deg);
+}
+
+.pan.up svg {
+  transform: rotate(-90deg);
+}
+
+.pan.down svg {
+  transform: rotate(90deg);
 }
 
 .pan.left,
@@ -303,12 +477,6 @@ p {
 
 .pan.down {
   bottom: 0.5rem;
-}
-
-.pan.up span,
-.pan.down span {
-  transform: rotate(90deg);
-  top: 0;
 }
 
 .cell {
@@ -374,4 +542,1245 @@ p {
 .token {
   fill: #2b1c13;
   stroke-width: 2.5;
+}
+
+.hand {
+  flex: none;
+  width: min(100%, 1200px);
+}
+
+.hand-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 0.3rem;
+}
+
+.hand h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+/* Abanico: las cartas se montan, giran y bajan según su distancia al centro (ver `fan.ts`). */
+.hand ul {
+  --card-width: calc(var(--card-height) * 5 / 7);
+  position: relative;
+  /* Encierra los z-index de las cartas: la ampliada queda siempre por encima de la mano. */
+  isolation: isolate;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  height: calc(var(--card-height) * var(--card-visible));
+  overflow: hidden;
+}
+
+/* Cada carta se ubica solo con `transform`, así al reordenar se desliza hasta su lugar. */
+.hand li {
+  position: absolute;
+  top: calc(var(--card-height) * 0.08);
+  left: calc(50% - var(--card-width) / 2);
+  z-index: var(--index);
+  width: var(--card-width);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transform-origin: 50% 100%;
+  transform: translateX(calc(var(--offset) * var(--card-width) * (1 - var(--overlap))))
+    translateY(calc(var(--offset) * var(--offset) * var(--card-height) * 0.022)) rotate(var(--angle));
+  transition: transform 0.15s ease-out;
+}
+
+/* La carta arrastrada va derecha, al frente y pegada al puntero. */
+.hand li.dragged {
+  z-index: 101;
+  cursor: grabbing;
+  transform: translate(var(--drag-x), var(--drag-y));
+  transition: none;
+}
+
+/* Mientras se arrastra, la carta puede salir de la mano y pasar por encima de los mazos. */
+.hand ul.dragging {
+  z-index: 5;
+  overflow: visible;
+}
+
+/* Sobre los mazos o el mapa se achica alrededor del punto por donde se la tiene. */
+.hand li.leaving .pokemon-card {
+  transform-origin: var(--grab);
+  scale: 0.55;
+}
+
+.decks.offered {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.trade-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* Por encima de la carta arrastrada, para que el cartel siempre se lea. */
+  z-index: 6;
+  width: calc(var(--card-length) * 0.91 + 0.5rem);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.trade-zone.active {
+  border-right: 3px dashed #e8a13c;
+}
+
+/* Una sección por recurso ofrecido; con uno solo ocupa toda la columna. */
+.trade-zone .section {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trade-zone .section + .section {
+  border-top: 3px dashed #e8a13c;
+}
+
+.trade-zone .section.chosen {
+  background: rgb(232 161 60 / 28%);
+}
+
+.trade-zone p {
+  margin: 0 0.4rem;
+  padding: 0.6rem 0.5rem;
+  border: 2px solid #e8a13c;
+  border-radius: 10px;
+  background: rgb(20 15 12 / 92%);
+  font: 700 0.9rem/1.5 system-ui, sans-serif;
+}
+
+.trade-zone .chosen p {
+  background: #e8a13c;
+  color: #1d1713;
+}
+
+.trade-zone img,
+.trade-zone .dot {
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: middle;
+}
+
+/* La carta señalada pasa al frente y se asoma; la zona que responde al mouse no se mueve. */
+.hand li:hover,
+.hand li:focus-visible {
+  z-index: 100;
+}
+
+.hand li .pokemon-card {
+  transition: translate 0.15s ease-out;
+}
+
+.hand li:hover .pokemon-card,
+.hand li:focus-visible .pokemon-card,
+.hand li.dragged .pokemon-card {
+  translate: 0 calc(var(--card-height) * -0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand li,
+  .hand li .pokemon-card {
+    transition: none;
+  }
+}
+
+/* La carta ampliada va al centro y no intercepta el mouse, así no parpadea. */
+.card-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.card-preview > div {
+  animation: card-grow 0.18s ease-out;
+}
+
+@keyframes card-grow {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-preview > div {
+    animation: none;
+  }
+}
+
+.pokemon-card {
+  display: block;
+  width: 100%;
+  font-family: system-ui, sans-serif;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 50%));
+}
+
+.card-number {
+  fill: #fff;
+  font-size: 36px;
+  font-weight: 900;
+}
+
+.card-cost {
+  fill: #111;
+  font-size: 36px;
+  font-weight: 900;
+}
+
+.card-name {
+  fill: #fff;
+  font-size: 40px;
+  font-weight: 900;
+}
+
+.card-stat text {
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 900;
+}
+
+.card-ability {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  color: #222;
+  font-size: 22px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.card-ability p {
+  margin: 0;
+}
+
+.card-keyword {
+  fill: #888;
+  font-size: 17px;
+}
+
+.pokemon-card image[href*="sprites/"] {
+  image-rendering: pixelated;
+}
+
+/* La diagramación inicial usa el nombre oscuro sobre blanco y la letra original. */
+.classic .card-name {
+  fill: #111;
+}
+
+.classic .card-stat text {
+  font-size: 30px;
+}
+
+.classic .card-ability {
+  font-size: 19px;
+}
+
+/* Destinos posibles de una invocación. */
+.target {
+  fill: rgb(255 59 59 / 30%);
+  stroke: #ff3b3b;
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+  pointer-events: none;
+}
+
+/* Sumarse a un escuadrón propio, a diferencia de formar uno nuevo. */
+.target.join {
+  fill: rgb(255 210 31 / 30%);
+  stroke: #ffd21f;
+}
+
+.target.pickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.target.pickable:hover,
+.target.pickable:focus-visible {
+  fill: rgb(255 59 59 / 65%);
+  stroke-dasharray: none;
+  outline: none;
+}
+
+.target.join.pickable:hover,
+.target.join.pickable:focus-visible {
+  fill: rgb(255 210 31 / 60%);
+}
+
+.board-notice {
+  position: absolute;
+  top: 3.5rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid #e8a13c;
+  border-radius: 10px;
+  background: rgb(20 15 12 / 92%);
+  font: 700 0.9rem/1.5 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.board-notice.forbidden {
+  border-color: #ff3b3b;
+  color: #ff8d8d;
+}
+
+.board-notice button {
+  padding: 0 0.6rem;
+  border: 1px solid #e8a13c;
+  border-radius: 999px;
+  background: none;
+  color: #e8a13c;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cell.occupied {
+  cursor: pointer;
+}
+
+.cell.occupied:focus-visible {
+  outline: none;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+/* Detalle de un hexágono: ventana sobre toda la pantalla. Su contenido se ajusta al lugar: nunca hay scroll. */
+.squad-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 65%);
+}
+
+.squad-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  width: min(30rem, 96vw);
+  height: min(46rem, 94dvh);
+  padding: 0.6rem 0.75rem 0.75rem;
+  border: 2px solid;
+  border-radius: 12px;
+  background: #1d1713;
+  overflow: hidden;
+}
+
+.squad-box.wide {
+  width: min(80rem, 96vw);
+  height: min(38rem, 94dvh);
+}
+
+.squad-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 0.9rem;
+}
+
+.squad-box header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.squad-box h2 {
+  margin: 0;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.squad-box button {
+  padding: 0 0.6rem;
+  border: 1px solid #e8a13c;
+  border-radius: 999px;
+  background: none;
+  color: #e8a13c;
+  font: 600 0.75rem/1.5 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.squad-content > ul {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.squad-content > ul > li {
+  flex: none;
+  aspect-ratio: 5 / 7;
+}
+
+.squad-summary {
+  flex: 0 0 min(36%, 24rem);
+  min-height: 0;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+  text-align: left;
+}
+
+.squad-summary > div {
+  transform-origin: top center;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.squad-summary h3 {
+  margin: 0;
+  font-size: 0.8rem;
+  text-align: center;
+  text-transform: uppercase;
+  color: #e8a13c;
+}
+
+.squad-summary dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.squad-summary dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: 0.25rem 0;
+  border-radius: 8px;
+  background: #f4f1ea;
+  color: #111;
+}
+
+.squad-summary dt {
+  font: italic 800 0.75rem/1.2 system-ui, sans-serif;
+}
+
+.squad-summary dd {
+  margin: 0;
+  font: italic 900 1.6rem/1.1 system-ui, sans-serif;
+}
+
+.squad-summary ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.squad-summary .attributes {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+}
+
+.squad-summary .attributes svg {
+  display: block;
+  width: 100%;
+}
+
+.squad-summary .abilities {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.squad-summary .abilities li {
+  padding: 0.3rem 0.5rem;
+  border-left: 4px solid;
+  border-radius: 4px;
+  background: #f4f1ea;
+  color: #111;
+}
+
+.squad-summary .keywords {
+  margin: 0;
+  font-size: 0.75rem;
+  text-align: center;
+  color: #a89a86;
+}
+
+/* Escuadrón desplegado: sus integrantes salen del centro hacia el borde de un círculo. */
+.squad-ring {
+  cursor: pointer;
+}
+
+.squad-ring circle:not(.token) {
+  fill: rgb(20 15 12 / 75%);
+  stroke-width: 1.5;
+}
+
+.ring-member {
+  animation: ring-open 0.2s ease-out;
+}
+
+@keyframes ring-open {
+  from {
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-member {
+    animation: none;
+  }
+}
+
+.squad-note {
+  margin: 0;
+  font: 0.8rem/1.4 system-ui, sans-serif;
+  color: #a89a86;
+}
+
+/* Clic en el mazo o en el descarte: se roba la carta de arriba. */
+.deck[role='button'],
+.discard[role='button'] {
+  cursor: pointer;
+}
+
+.deck:hover,
+.discard:hover {
+  filter: brightness(1.12);
+}
+
+.deck.empty {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* El icono asoma cuando llega el Pokémon. */
+.squad ul li {
+  animation: squad-pop 0.3s ease-out 0.6s backwards;
+}
+
+@keyframes squad-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+.flight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 4.5rem;
+  height: 4.5rem;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 2px currentColor);
+}
+
+.flight img,
+.flight span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.flight span {
+  border-radius: 50%;
+  background: currentColor;
+  scale: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squad,
+  .squad > span,
+  .squad ul li {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Vínculo entre la pestaña del panel y el hexágono del mapa. */
+.squad[role='button'] {
+  cursor: pointer;
+}
+
+.squad.highlighted {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  filter: brightness(1.25);
+}
+
+.spotlight {
+  fill: rgb(255 255 255 / 70%);
+  stroke-width: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #fff);
+  animation: spotlight 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes spotlight {
+  to {
+    opacity: 0.6;
+  }
+}
+
+.trainer-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight {
+    animation: none;
+  }
+}
+
+.beacon {
+  pointer-events: none;
+}
+
+.beacon .ripple {
+  fill: none;
+  stroke-width: 3;
+  opacity: 0;
+  animation: ripple 1s ease-out infinite;
+}
+
+@keyframes ripple {
+  from {
+    opacity: 1;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+
+.beacon .pin {
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 70%));
+  animation: pin-bounce 0.45s ease-in-out infinite alternate;
+}
+
+/* Con filo oscuro para que se lea también sobre el amarillo. */
+.beacon .pin text {
+  fill: #fff;
+  stroke: rgb(0 0 0 / 70%);
+  stroke-width: 2.5;
+  paint-order: stroke;
+  font: 900 13px system-ui, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+@keyframes pin-bounce {
+  to {
+    translate: 0 -9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon .ripple,
+  .beacon .pin {
+    animation: none;
+  }
+}
+
+/* Menú contextual de un escuadrón. */
+.squad-menu {
+  position: fixed;
+  z-index: 25;
+  display: grid;
+  min-width: 9rem;
+  padding: 0.3rem;
+  border: 1px solid #5c4d40;
+  border-radius: 8px;
+  background: #1d1713;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 60%);
+  font: 600 0.85rem/1.4 system-ui, sans-serif;
+}
+
+.squad-menu p {
+  padding: 0.1rem 0.5rem 0.2rem;
+  color: #a89a86;
+  font-size: 0.75rem;
+}
+
+.squad-menu button {
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #f3ead9;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.squad-menu button:hover,
+.squad-menu button:focus-visible {
+  background: #3a2f27;
+}
+
+.squad-menu button:disabled {
+  color: #6d635a;
+  cursor: default;
+}
+
+/* Movimiento: en rojo lo que no se puede alcanzar; la ruta va sobre los hexágonos libres. */
+.out-of-reach {
+  fill: rgb(220 30 30 / 50%);
+  pointer-events: none;
+}
+
+.road {
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 80%));
+}
+
+.move-cell {
+  fill: transparent;
+}
+
+.move-cell.open {
+  cursor: pointer;
+}
+
+.confirm {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: min(22rem, 90%);
+  padding: 0.8rem 1rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid #e8a13c;
+  border-radius: 10px;
+  background: #1d1713;
+  font: 600 0.9rem/1.4 system-ui, sans-serif;
+  text-align: center;
+}
+
+.confirm p {
+  width: 100%;
+}
+
+.confirm button {
+  padding: 0.2rem 0.8rem;
+  border: 1px solid #e8a13c;
+  border-radius: 999px;
+  background: none;
+  color: #e8a13c;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Las cartas en mano, separadas de las balls; al pasar el puntero, el detalle en una cápsula gris. */
+.resources {
+  position: relative;
+}
+
+.resources .hand-count {
+  margin-left: 0.9rem;
+  cursor: default;
+}
+
+.resources .xp {
+  margin-left: 0.9rem;
+}
+
+.xp span {
+  font-size: 0.75em;
+}
+
+.hand-count > ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 15;
+  display: none;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.25rem 0.8rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #ededed;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 60%);
+  color: #1d1713;
+  text-shadow: none;
+  white-space: nowrap;
+  list-style: none;
+}
+
+.hand-count:hover > ul,
+.hand-count:focus-visible > ul {
+  display: flex;
+}
+
+/* Derrumbando: las rocas saltan entre dos alturas, sin transición. */
+.rocks {
+  pointer-events: none;
+  fill: #fff;
+  /* La misma sombra que el pico. */
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+
+.rocks .fall {
+  animation: fall 0.6s step-end infinite;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-4px);
+  }
+
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* Excavando: el pico salta entre dos ángulos, sin transición. */
+.pickaxe {
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+
+.pickaxe .swing {
+  animation: swing 0.6s step-end infinite;
+}
+
+@keyframes swing {
+  0% {
+    transform: rotate(-30deg);
+  }
+
+  50% {
+    transform: rotate(25deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pickaxe .swing,
+  .rocks .fall {
+    animation: none;
+  }
+}
+
+/* Línea de tiempo: puntos unidos por una línea, con el marcador en el paso actual. */
+.timeline {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 700 0.65rem/1 system-ui, sans-serif;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1px) 0.6rem;
+  background: #4d433b;
+}
+
+.timeline li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid #4d433b;
+  border-radius: 50%;
+  background: #1d1713;
+  color: #8d8173;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.timeline li.past {
+  border-color: #e8a13c;
+  color: #e8a13c;
+}
+
+.timeline li.now {
+  border-color: #fff;
+  background: #e8a13c;
+  color: #1d1713;
+  transform: scale(1.3);
+  box-shadow: 0 0 8px #e8a13c;
+}
+
+/* Al separar, cada Pokémon del círculo se puede elegir. */
+.ring-member.choosable {
+  cursor: pointer;
+}
+
+.squad-ring .ring-member .hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.squad-ring .ring-member.choosable:hover .hit,
+.squad-ring .ring-member.choosable:focus-visible .hit {
+  fill: rgb(232 161 60 / 45%);
+}
+
+/* Menú de inicio y configuración. */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  background: #140f0c;
+  text-align: center;
+}
+
+.screen h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  color: #e8a13c;
+}
+
+.screen h2,
+.screen p {
+  margin: 0;
+}
+
+.menu-button {
+  width: min(18rem, 80vw);
+  padding: 0.6rem 1rem;
+  border: 2px solid #e8a13c;
+  border-radius: 999px;
+  background: none;
+  color: #eadfcb;
+  font: 700 1rem/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.menu-button:hover,
+.menu-button:focus-visible {
+  background: #e8a13c;
+  color: #1d1713;
+}
+
+.menu-button.back {
+  width: min(10rem, 80vw);
+}
+
+.designs {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.designs button {
+  display: grid;
+  gap: 0.5rem;
+  width: min(40vw, 42vh, 18rem);
+  padding: 0.6rem;
+  border: 2px solid #4d433b;
+  border-radius: 14px;
+  background: none;
+  color: #eadfcb;
+  font: 700 0.9rem/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.designs button[aria-pressed='true'] {
+  border-color: #e8a13c;
+  background: #2a211b;
+}
+
+.designs .pokemon-card {
+  display: block;
+  width: 100%;
+}
+
+.gear {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 20;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid #5c4d40;
+  border-radius: 50%;
+  background: #1d1713;
+  color: #e8a13c;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Abandonar partida, con su confirmación. */
+.menu-button.danger {
+  width: auto;
+  border-color: #c4463a;
+}
+
+.menu-button.danger:hover,
+.menu-button.danger:focus-visible {
+  background: #c4463a;
+  color: #fff;
+}
+
+.leave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.leave p {
+  width: 100%;
+}
+
+/* Configurar partida: todo entra sin scroll. */
+.screen.setup {
+  gap: 0.6rem;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  font: 600 0.85rem/1.4 system-ui, sans-serif;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.option span {
+  margin-right: 0.2rem;
+  color: #a89a86;
+}
+
+.option button {
+  padding: 0.1rem 0.7rem;
+  border: 1px solid #5c4d40;
+  border-radius: 999px;
+  background: none;
+  color: #eadfcb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.option button[aria-pressed='true'] {
+  border-color: #e8a13c;
+  background: #e8a13c;
+  color: #1d1713;
+}
+
+.seats {
+  --seat-card: min(21vw, 36vh, 17rem);
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats li {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border: 2px solid;
+  border-radius: 14px;
+}
+
+.seats h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.seats .pokemon-card {
+  display: block;
+  width: var(--seat-card);
+}
+
+.characters,
+.colors {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.characters button {
+  width: calc(var(--seat-card) / 5.6);
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #4d433b;
+  border-radius: 50%;
+  background: #2a211b;
+  color: #eadfcb;
+  cursor: pointer;
+}
+
+.characters img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.characters button[aria-pressed='true'] {
+  border-color: #e8a13c;
+  box-shadow: 0 0 8px #e8a13c;
+}
+
+.colors button {
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px solid #140f0c;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.colors button[aria-pressed='true'] {
+  outline: 2px solid #fff;
+}
+
+.setup-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.classic .card-ability.long {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+/* Turnos */
+.player.current {
+  box-shadow: 0 0 12px var(--player-color);
+}
+
+.player:not(.current) {
+  opacity: 0.6;
+}
+
+.end-turn {
+  position: fixed;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  z-index: 8;
+  padding: 0.55rem 1.1rem;
+  border: 2px solid;
+  border-radius: 999px;
+  background: #2a211b;
+  color: #eadfcb;
+  font: 700 0.9rem system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.end-turn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.trainer-card:not(.classic) .card-ability.long {
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+/* Roca que no se excava: el mismo tile de montaña, negruzco en vez de marrón. */
+.tile.bedrock {
+  filter: grayscale(1) brightness(0.4);
+}
+
+/* En pantallas bajas los paneles se compactan, sin perder ancho: tienen que entrar los cuatro. */
+@media (max-height: 880px) {
+  .players {
+    gap: 0.4rem;
+  }
+
+  .player {
+    padding: 0.3rem 0.5rem;
+    gap: 0.25rem;
+  }
+
+  .avatar {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  .player .resources {
+    min-height: 2rem;
+  }
+
+  .player .squads {
+    grid-template-rows: 3.5rem;
+  }
+
+  .player .squad.filled {
+    height: 3.5rem;
+  }
+}
+
+@media (max-height: 680px) {
+  .players {
+    zoom: 0.85;
+  }
+}
+
+/* El último paso, con el icono de Dynamax: un poco más grande para que se lea. */
+.timeline li.last {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.timeline li.last img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+
+.timeline li.last.now {
+  background: #fff;
 }

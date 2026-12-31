@@ -1,20 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_PLAYERS, PLAYERS, assignOwners } from './players';
+import { QUICK_MATCH } from './match';
+import { MAX_PLAYERS } from './players';
+
+const { players } = QUICK_MATCH;
 
 describe('jugadores', () => {
   it('no supera el máximo', () => {
-    expect(PLAYERS.length).toBeLessThanOrEqual(MAX_PLAYERS);
+    expect(players.length).toBeLessThanOrEqual(MAX_PLAYERS);
   });
 
-  it('muestra los tres estados de habilidad', () => {
-    expect(new Set(PLAYERS.map((player) => player.ability)).size).toBe(3);
-  });
-
-  it('reparte las criaturas entre jugadores y neutrales', () => {
-    const owners = assignOwners(47);
-    const count = (id: string) => owners.filter((owner) => owner === id).length;
-    expect(owners).toHaveLength(47);
-    expect(count('neutral')).toBe(9);
-    for (const player of PLAYERS) expect(count(player.id)).toBeGreaterThanOrEqual(9);
+  it('toma el estado de la habilidad de cada personaje', () => {
+    expect(players.map((player) => player.ability)).toEqual(['permanent', 'ready', 'ready', 'ready']);
   });
 });

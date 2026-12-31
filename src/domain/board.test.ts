@@ -1,39 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { CAMPS, CELLS, COLS, CREATURES, INITIAL_CREATURES, INITIAL_TUNNELS, LAKES, ROWS, TRAINERS, key } from './board';
-import { distance, fromOffset, line } from './hex';
+import { FOUR_PLAYER_MAP, THREE_PLAYER_MAP, TWO_PLAYER_MAP, key, mapFor, type GameMap } from './board';
+import { neighbors } from './hex';
+import { walkable } from './move';
 
-describe('tablero', () => {
-  it('es un rectángulo sin hexágonos repetidos', () => {
-    expect(new Set(CELLS.map(key)).size).toBe(COLS * ROWS);
+const hex = (id: string) => {
+  const [q, r] = id.split(',').map(Number) as [number, number];
+  return { q, r };
+};
+
+const MAPS: [number, GameMap, string[]][] = [
+  [2, TWO_PLAYER_MAP, ['p1', 'p3']],
+  [3, THREE_PLAYER_MAP, ['p1', 'p2', 'p3']],
+  [4, FOUR_PLAYER_MAP, ['p1', 'p2', 'p3', 'p4']],
+];
+
+describe.each(MAPS)('mapa de %i jugadores', (count, map, seats) => {
+  it('es el que usa esa cantidad de jugadores', () => {
+    expect(mapFor(count)).toBe(map);
   });
 
-  it('une dos hexágonos con pasos contiguos', () => {
-    const path = line(fromOffset(10, 6), fromOffset(3, 3));
-    path.slice(1).forEach((step, i) => expect(distance(path[i]!, step)).toBe(1));
-    expect(path.at(-1)).toEqual(fromOffset(3, 3));
+  it('es un rectángulo con cinco lagos y una fogata por jugador', () => {
+    expect(new Set(map.cells.map(key)).size).toBe(map.cols * map.rows);
+    expect(map.lakes.size).toBe(5);
+    expect([...map.camps.values()].sort()).toEqual(seats);
   });
 
-  it('tiene tres lagos fuera del camino', () => {
-    expect(LAKES.size).toBe(3);
-    for (const id of LAKES) expect(INITIAL_TUNNELS.has(id)).toBe(false);
-  });
-
-  it('ubica a cada personaje en un hexágono libre junto a su campamento', () => {
-    const cell = (id: string) => CELLS.find((c) => key(c) === id)!;
-    for (const [id, player] of TRAINERS) {
-      const camp = [...CAMPS].find(([, owner]) => owner === player)![0];
-      expect(distance(cell(id), cell(camp))).toBe(1);
-      expect(INITIAL_TUNNELS.has(id)).toBe(true);
-      expect(INITIAL_CREATURES.has(id)).toBe(false);
+  it('pone a cada personaje en un túnel junto a su fogata', () => {
+    expect([...map.trainers.values()].sort()).toEqual(seats);
+    for (const [spot, player] of map.trainers) {
+      expect(walkable(spot, map)).toBe(true);
+      expect(neighbors(hex(spot)).some((next) => map.camps.get(key(next)) === player)).toBe(true);
     }
   });
 
-  it('pone cada criatura en un túnel distinto', () => {
-    expect(INITIAL_CREATURES.size).toBeLessThanOrEqual(CREATURES);
-    for (const id of CAMPS.keys()) {
-      expect(INITIAL_TUNNELS.has(id)).toBe(true);
-      expect(INITIAL_CREATURES.has(id)).toBe(false);
-    }
-    for (const id of INITIAL_CREATURES.keys()) expect(INITIAL_TUNNELS.has(id)).toBe(true);
+  it('conecta a todos los personajes por los túneles', () => {
+    const seen = new Set([[...map.trainers.keys()][0]!]);
+    for (const id of seen) for (const next of neighbors(hex(id)).map(key)) if (walkable(next, map)) seen.add(next);
+    for (const spot of map.trainers.keys()) expect(seen.has(spot)).toBe(true);
   });
 });

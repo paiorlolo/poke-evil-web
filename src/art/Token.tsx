@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Owner } from '../domain/players';
-import { ownerColor } from './Outlines';
+import { useOwnerColor } from '../ui/players';
 
 /** Los sprites viven en `public/sprites/`, fuera de git: solo se piden en desarrollo. */
 const LOCAL_SPRITES = import.meta.env.DEV;
@@ -10,6 +10,7 @@ const SPRITE_SIDE = 202 * 0.5;
 /** Criatura sobre un hexágono. Sin sprite disponible se dibuja una ficha genérica. */
 export function Token({ x, y, dex, owner }: { x: number; y: number; dex: number; owner: Owner }) {
   const [missing, setMissing] = useState(false);
+  const ownerColor = useOwnerColor();
 
   if (!LOCAL_SPRITES || missing) {
     return <circle className="token" cx={x} cy={y} r={9} stroke={ownerColor(owner)} />;
