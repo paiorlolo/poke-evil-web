@@ -3,11 +3,12 @@ import { CHARACTERS, characterOf } from '../domain/characters';
 import { QUICK_MATCH, type CollapseDeath, type Gigantamax, type Match, type TimeAdvance } from '../domain/match';
 import {
   createPlayers,
+  drawCharacters,
   MAX_PLAYERS,
   MIN_PLAYERS,
   PLAYER_COLORS,
   type PlayerColor,
-  type PlayerPick,
+  type SetupPick,
 } from '../domain/players';
 import { TrainerCard } from './TrainerCard';
 
@@ -17,16 +18,17 @@ const LOCAL_AVATARS = import.meta.env.DEV;
 const COLOR_IDS = Object.keys(PLAYER_COLORS) as PlayerColor[];
 const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
 
-const DEFAULT_PICKS: readonly PlayerPick[] = QUICK_MATCH.players.map(({ character, colorId }) => ({
+const DEFAULT_PICKS: readonly SetupPick[] = QUICK_MATCH.players.map(({ character, colorId }) => ({
   character,
   color: colorId,
 }));
 
 /** Elige `value` para el jugador `index`; si otro ya lo tenía, se lo intercambian. */
-function swap<K extends keyof PlayerPick>(picks: readonly PlayerPick[], index: number, key: K, value: PlayerPick[K]) {
+function swap<K extends keyof SetupPick>(picks: readonly SetupPick[], index: number, key: K, value: SetupPick[K]) {
   const previous = picks[index]![key];
+  // «Al azar» lo pueden tener varios: no se le quita a nadie.
   return picks.map((pick, i) =>
-    i === index ? { ...pick, [key]: value } : pick[key] === value ? { ...pick, [key]: previous } : pick,
+    i === index ? { ...pick, [key]: value } : value !== 'azar' && pick[key] === value ? { ...pick, [key]: previous } : pick,
   );
 }
 
@@ -100,7 +102,13 @@ export function MatchSetup({ onStart, onBack }: { onStart: (match: Match) => voi
         {picks.slice(0, count).map((pick, i) => (
           <li key={i} style={{ borderColor: PLAYER_COLORS[pick.color] }}>
             <h3 style={{ color: PLAYER_COLORS[pick.color] }}>Jugador {i + 1}</h3>
-            <TrainerCard key={pick.character} id={pick.character} />
+            {pick.character === 'azar' ? (
+              <div className="unknown-trainer" role="img" aria-label="Personaje al azar">
+                ?
+              </div>
+            ) : (
+              <TrainerCard key={pick.character} id={pick.character} />
+            )}
             <div className="characters" role="group" aria-label={`Personaje del Jugador ${i + 1}`}>
               {CHARACTERS.map(({ id, name }) => (
                 <button
@@ -114,6 +122,16 @@ export function MatchSetup({ onStart, onBack }: { onStart: (match: Match) => voi
                   {LOCAL_AVATARS ? <img src={`${import.meta.env.BASE_URL}avatars/${id}.png`} alt="" /> : characterOf(id).name[0]}
                 </button>
               ))}
+              <button
+                type="button"
+                className="random"
+                title="Al azar"
+                aria-label="Al azar"
+                aria-pressed={pick.character === 'azar'}
+                onClick={() => setPicks(swap(picks, i, 'character', 'azar'))}
+              >
+                ?
+              </button>
             </div>
             <div className="colors" role="group" aria-label={`Color del Jugador ${i + 1}`}>
               {COLOR_IDS.map((color) => (
@@ -139,7 +157,7 @@ export function MatchSetup({ onStart, onBack }: { onStart: (match: Match) => voi
         <button
           type="button"
           className="menu-button back"
-          onClick={() => onStart({ players: createPlayers(picks.slice(0, count)), timeAdvance, gigantamax, collapseDeath })}
+          onClick={() => onStart({ players: createPlayers(drawCharacters(picks.slice(0, count))), timeAdvance, gigantamax, collapseDeath, opening: true })}
           autoFocus
         >
           Comenzar

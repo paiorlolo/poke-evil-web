@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { Deck, Size, Stat } from '../domain/cards';
 
 /** Iconos y sprites son de terceros y viven fuera de git: solo se piden en desarrollo. */
@@ -43,9 +43,10 @@ export function roundedPolygon(points: readonly (readonly [number, number])[], r
 }
 
 /** Imagen local con texto de reemplazo cuando no está disponible. */
-export function Art(props: { path: string; fallback: string; x: number; y: number; w: number; h: number; color?: string; bottom?: boolean }) {
+export function Art(props: { path: string; fallback: string; x: number; y: number; w: number; h: number; color?: string; bottom?: boolean; clip?: string }) {
   const [missing, setMissing] = useState(false);
-  const { path, fallback, x, y, w, h, color = '#fff', bottom = false } = props;
+  const clipId = useId();
+  const { path, fallback, x, y, w, h, color = '#fff', bottom = false, clip } = props;
   if (!LOCAL_ART || missing) {
     return (
       <text x={x + w / 2} y={y + h / 2} fill={color} fontSize={Math.min(h * 0.4, w * 0.3)} textAnchor="middle">
@@ -53,7 +54,7 @@ export function Art(props: { path: string; fallback: string; x: number; y: numbe
       </text>
     );
   }
-  return (
+  const image = (
     <image
       href={asset(path)}
       x={x}
@@ -62,15 +63,49 @@ export function Art(props: { path: string; fallback: string; x: number; y: numbe
       height={h}
       preserveAspectRatio={bottom ? 'xMidYMax meet' : 'xMidYMid meet'}
       onError={() => setMissing(true)}
+      clipPath={clip && `url(#${clipId})`}
     />
+  );
+  if (!clip) return image;
+  return (
+    <>
+      <clipPath id={clipId}>
+        <path d={clip} />
+      </clipPath>
+      {image}
+    </>
   );
 }
 
 export const icon = (name: string) => `card-icons/${name}.png`;
 
-/** Las siglas de atributos van en su color dentro del texto de la habilidad. */
+/** Los textos largos se achican para entrar en el recuadro. */
+export function abilityClass(ability?: { text: string; effect?: string }): string {
+  const length = (ability?.text.length ?? 0) + (ability?.effect?.length ?? 0);
+  const fit = length > 260 ? ' fit-3' : length > 175 ? ' fit-2' : length > 125 ? ' fit-1' : '';
+  return `card-ability${fit}`;
+}
+
+/** Iconos que algunas habilidades intercalan en el texto, escritos como `{nombre}`. */
+const INLINE_ICONS: Record<string, string> = {
+  '{chico}': 'size-chico',
+  '{mediano}': 'size-mediano',
+  '{grande}': 'size-grande',
+  '{superball}': 'ball-superball',
+};
+
+/** Las siglas de atributos van en su color dentro del texto de la habilidad, y los `{nombre}` como icono. */
 export function withStats(text: string): ReactNode[] {
-  return text.split(/(ATQ ESP|DEF ESP|ATQ|VIT|DEF|VEL)/).map((part, i) => {
+  return text.split(/(ATQ ESP|DEF ESP|ATQ|VIT|DEF|VEL|\{\w+\})/).map((part, i) => {
+    const name = INLINE_ICONS[part];
+    if (name) {
+      const word = name.split('-')[1]!;
+      return LOCAL_ART ? (
+        <img key={i} className={name.startsWith('size') ? 'inline-icon silhouette' : 'inline-icon'} src={asset(icon(name))} alt={word} />
+      ) : (
+        word
+      );
+    }
     const stat = STATS.find((s) => s.label.join(' ') === part);
     return stat ? (
       <b key={i} style={{ color: stat.color }}>
@@ -81,3 +116,19 @@ export function withStats(text: string): ReactNode[] {
     );
   });
 }
+
+/** El hexágono de las cartas sin coste (personajes y huevo): más grande y más arriba. */
+export const WIDE_HEXAGON = roundedPolygon(
+  [[250, 104], [372, 174], [372, 314], [250, 384], [128, 314], [128, 174]],
+  28,
+);
+
+/** Dónde van los atributos alrededor de ese hexágono. */
+export const WIDE_POSITIONS = {
+  atq: { x: 96, y: 141 },
+  vit: { x: 404, y: 141 },
+  defEsp: { x: 434, y: 232 },
+  vel: { x: 404, y: 340 },
+  def: { x: 96, y: 340 },
+  atqEsp: { x: 66, y: 232 },
+};

@@ -95,7 +95,7 @@ export function BoardViewport({
   }, [reveal]);
 
   useEffect(() => {
-    const cell = follow && view.current!.querySelector(`[data-cell="${follow.spot}"]`);
+    const cell = follow && view.current!.querySelector(`[data-cell="${follow.spot}"], [data-portal="${follow.spot}"]`);
     if (cell) goTo(cell);
   }, [follow, goTo]);
 

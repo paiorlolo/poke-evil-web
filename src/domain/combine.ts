@@ -28,8 +28,11 @@ export function combine(members: readonly Unit[]): Combined {
   const reach = (kind: 'rango' | 'magia') =>
     max(members.map(({ reach }) => (reach?.kind === kind ? reach.range : undefined)));
 
+  // Lo que no camina (el huevo) no frena: se queda donde está.
+  const walkers = members.map((member) => member.movement).filter((movement) => movement > 0);
+
   return {
-    movement: Math.min(...members.map((member) => member.movement)),
+    movement: walkers.length ? Math.min(...walkers) : 0,
     items: sum(members.map((member) => member.items)),
     uses: sum(members.map((member) => member.uses)),
     dig: sum(members.map((member) => member.dig)),

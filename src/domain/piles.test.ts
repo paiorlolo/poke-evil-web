@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_DISCARDS, SAMPLE_HAND } from './cards';
+import { SAMPLE_DISCARDS, type Deck } from './cards';
 import { draw, shuffle } from './piles';
 import { TEST_CARDS } from './testCards';
 
@@ -13,13 +13,13 @@ describe('mazos', () => {
     expect(shuffle([1, 2, 3, 4], () => 0).sort()).toEqual([1, 2, 3, 4]);
   });
 
-  it('tiene 20 cartas de prueba por mazo, sin nombres repetidos en el juego', () => {
+  it('tiene las cartas de cada mazo, sin nombres repetidos en el juego', () => {
     const decks = Object.entries(TEST_CARDS);
     for (const [deck, cards] of decks) {
-      expect(cards).toHaveLength(20);
+      expect(cards).toHaveLength({ pokeball: 32, superball: 17, ultraball: 17, masterball: 18 }[deck as Deck]);
       expect(cards.every((card) => card.deck === deck)).toBe(true);
     }
-    const names = [...decks.flatMap(([, cards]) => cards), ...SAMPLE_HAND, ...Object.values(SAMPLE_DISCARDS)].map(
+    const names = [...decks.flatMap(([, cards]) => cards), ...Object.values(SAMPLE_DISCARDS)].map(
       (card) => card.name,
     );
     expect(new Set(names).size).toBe(names.length);

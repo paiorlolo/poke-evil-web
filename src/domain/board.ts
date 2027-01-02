@@ -1,4 +1,4 @@
-import { fromOffset, type Hex } from './hex';
+import { fromOffset, toPixel, type Hex } from './hex';
 import type { PlayerId } from './players';
 import { FOUR_PLAYER_ROWS, THREE_PLAYER_ROWS, TWO_PLAYER_ROWS } from './mapDrawings';
 
@@ -34,7 +34,10 @@ export interface GameMap {
   tunnels: ReadonlySet<string>;
   /** Montaña que nunca se excava ni se derrumba. */
   bedrock: ReadonlySet<string>;
-  lakes: ReadonlySet<string>;
+  /** Portales de aparición: se atraviesan al moverse, pero nadie se queda encima. */
+  portals: ReadonlySet<string>;
+  /** Los de `portals` abiertos al excavar: no llevan número. */
+  opened?: ReadonlySet<string>;
   camps: ReadonlyMap<string, PlayerId>;
   /** Dónde empieza cada personaje. */
   trainers: ReadonlyMap<string, PlayerId>;
@@ -56,7 +59,7 @@ function parseMap(drawing: readonly string[], trainers: readonly (readonly [numb
     // Las fogatas están sobre terreno transitable.
     tunnels: ids('o1234'),
     bedrock: ids('#'),
-    lakes: ids('L'),
+    portals: ids('L'),
     camps: new Map(where('1234').map(({ id, letter }) => [id, `p${letter}` as PlayerId])),
     trainers: new Map(trainers.map(([col, row, player]) => [key(fromOffset(col, row)), player])),
   };
@@ -67,6 +70,33 @@ export const THREE_PLAYER_MAP: GameMap = parseMap(THREE_PLAYER_ROWS, TRAINER_SPO
 export const FOUR_PLAYER_MAP: GameMap = parseMap(FOUR_PLAYER_ROWS, TRAINER_SPOTS_4);
 
 export const TWO_PLAYER_MAP: GameMap = parseMap(TWO_PLAYER_ROWS, TRAINER_SPOTS_2);
+
+/**
+ * Número de cada portal de aparición; ni el central ni los abiertos al excavar llevan. El 1 es el más cercano a la fogata del primer
+ * jugador y siguen en sentido horario. Con dos igual de cerca, es el primero en ese sentido desde la fogata.
+ */
+export function portalNumbers(map: GameMap): ReadonlyMap<string, number> {
+  const original = (id: string) => map.portals.has(id) && !map.opened?.has(id);
+  const portals = map.cells.filter((cell) => original(key(cell))).map((cell) => ({ id: key(cell), ...toPixel(cell, 1) }));
+  const camp = map.cells.find((cell) => map.camps.get(key(cell)) === 'p1');
+  if (!camp || portals.length < 2) return new Map();
+  const home = toPixel(camp, 1);
+  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const middle = { x: mean(portals.map((p) => p.x)), y: mean(portals.map((p) => p.y)) };
+  const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+  const center = portals.reduce((best, p) => (distance(p, middle) < distance(best, middle) ? p : best));
+  // Con la y hacia abajo, el ángulo crece en sentido horario.
+  const angle = (p: { x: number; y: number }) => Math.atan2(p.y - center.y, p.x - center.x);
+  const clockwise = (from: number, to: number) => (to - from + 2 * Math.PI) % (2 * Math.PI);
+  const outer = portals.filter((p) => p !== center);
+  const first = [...outer].sort((a, b) => {
+    const gap = distance(a, home) - distance(b, home);
+    return Math.abs(gap) > 1e-6 ? gap : clockwise(angle(home), angle(a)) - clockwise(angle(home), angle(b));
+  })[0]!;
+  const start = angle(first);
+  outer.sort((a, b) => clockwise(start, angle(a)) - clockwise(start, angle(b)));
+  return new Map(outer.map((p, i) => [p.id, i + 1]));
+}
 
 export const mapFor = (players: number): GameMap =>
   players === 2 ? TWO_PLAYER_MAP : players === 3 ? THREE_PLAYER_MAP : FOUR_PLAYER_MAP;

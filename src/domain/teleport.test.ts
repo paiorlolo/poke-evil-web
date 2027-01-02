@@ -22,14 +22,14 @@ describe('teletransporte de Koga', () => {
     expect(canTeleport(placed.get(trainerSpot('p3', placed))!)).toBe(false);
   });
 
-  it('llega a cualquier espacio excavado y vacío hasta 5 de distancia', () => {
+  it('llega a cualquier espacio excavado y vacío hasta 5 de distancia, y a su huevo', () => {
     const placed = start();
     const home = trainerSpot('p1', placed);
     const { create, join } = teleportTargets(home, placed, map);
     expect(join).toEqual([]);
     const expected = map.cells.map(key).filter((id) => {
       const away = distance(hex(id), hex(home));
-      return away > 0 && away <= TELEPORT_RANGE && walkable(id, map);
+      return away > 0 && away <= TELEPORT_RANGE && (walkable(id, map) || map.camps.get(id) === 'p1');
     });
     expect(create).toEqual(expected);
   });

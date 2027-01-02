@@ -2,7 +2,7 @@
  * Mapas iniciales transcriptos de las referencias del autor. Una letra por hexágono; las filas impares van
  * corridas medio hexágono a la derecha.
  *
- * `.` montaña · `o` túnel · `#` roca que no se excava ni se derrumba · `L` lago · `1` a `4` fogatas
+ * `.` montaña · `o` túnel · `#` roca que no se excava ni se derrumba · `L` portal de aparición · `1` a `4` fogatas
  */
 export const TWO_PLAYER_ROWS: readonly string[] = [
   '.........................',

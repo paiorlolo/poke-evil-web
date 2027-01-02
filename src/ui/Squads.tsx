@@ -3,11 +3,17 @@ import type { Size } from '../domain/cards';
 import type { PlayerId } from '../domain/players';
 import { isInPlay, squadsFor, type Squad } from '../domain/squads';
 import { icon } from './cardParts';
+import { describe, type SquadStatuses } from './squadStatus';
+import { BallIcon } from './Resources';
+import type { Balls } from '../domain/summon';
+import { COST_BALLS } from '../domain/cards';
 
 /** Los iconos viven en `public/card-icons/`, fuera de git: solo se piden en desarrollo. */
 const LOCAL_ICONS = import.meta.env.DEV;
 /** Iconos que entran bajo un escuadrón; con más, el último lugar dice cuántos faltan. */
 const SLOTS = 4;
+
+export type SquadBalls = Partial<Record<Squad, Balls>>;
 
 /** Las figuras de cada escuadrón, entrenadores incluidos. */
 export type SquadMembers = Partial<Record<Squad, readonly { name: string; size: Size }[]>>;
@@ -38,7 +44,9 @@ export function Squads({
   player,
   inPlay,
   members,
+  balls,
   extra = false,
+  status,
   highlighted,
   onHover,
   onOpen,
@@ -46,7 +54,10 @@ export function Squads({
   player: PlayerId;
   inPlay: readonly Squad[];
   members: SquadMembers;
+  balls: SquadBalls;
   extra?: boolean;
+  /** Solo en el turno de este jugador: qué le queda a cada escuadrón. */
+  status?: SquadStatuses;
   /** Escuadrón de este jugador sobre el que está el puntero, acá o en el mapa. */
   highlighted?: Squad;
   /** El puntero entró a la pestaña de un escuadrón en el mapa, o salió (`null`). */
@@ -61,7 +72,14 @@ export function Squads({
         const active = isInPlay(squad, inPlay);
         const own = members[squad] ?? [];
         const shown = own.length > SLOTS ? own.slice(0, SLOTS - 1) : own;
-        const label = `Escuadrón ${squad}: ${active ? 'en juego' : 'fuera de juego'}`;
+        const turn = own.length > 0 ? status?.[squad] : undefined;
+        // Solo las balls que tiene: sin ninguna, no se muestra nada.
+        const carried = own.length > 0 ? COST_BALLS.filter((ball) => balls[squad]?.[ball]) : [];
+        const label = [
+          `Escuadrón ${squad}: ${active ? 'en juego' : 'fuera de juego'}`,
+          ...(turn ? [describe(turn)] : []),
+          ...carried.map((ball) => `${balls[squad]![ball]} ${ball}`),
+        ].join(', ');
         // Solo los que tienen integrantes están en el mapa y tienen detalle.
         const enter = () => onHover(squad);
         const leave = () => onHover(null);
@@ -84,18 +102,39 @@ export function Squads({
           <li
             key={squad}
             data-squad={`${player}-${squad}`}
-            className={`squad${active ? ' active' : ''}${own.length ? ' filled' : ''}${highlighted === squad ? ' highlighted' : ''}`}
+            className={`squad${active ? ' active' : ''}${own.length ? ' filled' : ''}${highlighted === squad ? ' highlighted' : ''}${turn?.moved && turn.acted ? ' done' : ''}`}
             title={label}
             aria-label={label}
             {...interactive}
           >
+            {/* Con integrantes el renglón se reserva siempre, así las viñetas no cambian de alto con el turno. */}
+            {own.length > 0 && (
+              <div className="turn-pips" aria-hidden="true">
+                {turn && (
+                  <>
+                    <i className={turn.moved || turn.blocked ? 'pip used' : 'pip'}>M</i>
+                    <i className={turn.acted ? 'pip used' : 'pip'}>A</i>
+                  </>
+                )}
+              </div>
+            )}
             <span>{squad}</span>
             {own.length > 0 && (
-              <ul>
+              <ul className="sizes">
                 {shown.map((member, i) => (
                   <SizeIcon key={i} size={member.size} name={member.name} />
                 ))}
                 {own.length > shown.length && <li className="more">+{own.length - shown.length}</li>}
+              </ul>
+            )}
+            {carried.length > 0 && (
+              <ul className="squad-balls">
+                {carried.map((ball) => (
+                  <li key={ball} data-ball={ball}>
+                    {balls[squad]![ball]}
+                    <BallIcon id={ball} />
+                  </li>
+                ))}
               </ul>
             )}
           </li>

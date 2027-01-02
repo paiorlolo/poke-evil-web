@@ -5,4 +5,4 @@ export type Unit = Pick<
   PokemonCard,
   'name' | 'size' | 'movement' | 'items' | 'uses' | 'reach' | 'magic' | 'dig' | 'stats' | 'keywords'
 > &
-  Partial<Pick<PokemonCard, 'deck' | 'ability'>>;
+  Partial<Pick<PokemonCard, 'deck' | 'ability' | 'art' | 'region'>>;

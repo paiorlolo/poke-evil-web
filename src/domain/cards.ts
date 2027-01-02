@@ -21,6 +21,11 @@ export interface PokemonCard {
   deck?: Deck;
   name: string;
   dex: number;
+  /** Variante regional del original; por ahora se usa el Pokémon sin variante. */
+  region?: 'Alola' | 'Hisui';
+  /** Ilustración en `public/` cuando no sale del número de Pokédex. */
+  art?: string;
+  /** Con 0 no se mueve (el huevo) y no frena a su escuadrón. */
   movement: number;
   /** Ítems que puede cargar. */
   items?: number;
@@ -35,6 +40,12 @@ export interface PokemonCard {
   stats: Record<Stat, number>;
   ability?: { timing: string; text: string; effect?: string };
   cost: Partial<Record<CostBall, number>>;
+  /** Gigamax de los portales: borde rosa y sin coste. */
+  guardian?: boolean;
+  /** No se invoca (el huevo): la carta no tiene la sección de coste. */
+  noCost?: boolean;
+  /** Robada del descarte o al entrenar: no se puede entregar por recursos. */
+  noTrade?: boolean;
   keywords: readonly string[];
 }
 
@@ -58,7 +69,7 @@ export const SAMPLE_HAND: readonly PokemonCard[] = [
       effect: '-3 ATQ (permanente).',
     },
     cost: { pokeball: 1, superball: 2, ultraball: 1 },
-    keywords: ['Gore', 'Hongo', 'Humanoide'],
+    keywords: ['Alocado', 'Raro', 'Alegre'],
   },
   {
     deck: 'superball',
@@ -72,7 +83,7 @@ export const SAMPLE_HAND: readonly PokemonCard[] = [
     stats: { atq: 1, vit: 2, defEsp: 4, vel: 6, def: 1, atqEsp: 5 },
     ability: { timing: 'Invocación', text: 'Puede moverse a cualquier túnel a 3 hexágonos o menos.' },
     cost: { superball: 2 },
-    keywords: ['Psíquico', 'Humanoide'],
+    keywords: ['Psíquico', 'Alegre'],
   },
   {
     deck: 'ultraball',
@@ -127,12 +138,12 @@ export const SAMPLE_DISCARDS: Record<Deck, PokemonCard> = {
     stats: { atq: 5, vit: 4, defEsp: 2, vel: 2, def: 3, atqEsp: 1 },
     ability: { timing: 'Combate', text: 'Gana fuerza contra un Pokémon de mayor tamaño.', effect: '+2 ATQ.' },
     cost: { pokeball: 1, superball: 1 },
-    keywords: ['Luchador', 'Humanoide'],
+    keywords: ['Luchador', 'Alegre'],
   },
   ultraball: {
     deck: 'ultraball',
-    name: 'Gastly',
-    dex: 92,
+    name: 'Misdreavus',
+    dex: 200,
     movement: 3,
     reach: { kind: 'magia', range: 2 },
     magic: true,
@@ -140,7 +151,7 @@ export const SAMPLE_DISCARDS: Record<Deck, PokemonCard> = {
     stats: { atq: 1, vit: 2, defEsp: 3, vel: 5, def: 1, atqEsp: 6 },
     ability: { timing: 'Invocación', text: 'El Pokémon enemigo más cercano no puede moverse este turno.' },
     cost: { superball: 1, ultraball: 2 },
-    keywords: ['Fantasma', 'Gas'],
+    keywords: ['Tímido', 'Gas'],
   },
   masterball: {
     deck: 'masterball',

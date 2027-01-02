@@ -30,9 +30,28 @@ const ROOM: Record<Size, number> = { infimo: 0, chico: 1, mediano: 2, grande: 3 
 /** Entran 3 chicos, 1 chico y 1 mediano, o 1 grande; más los ínfimos que se quiera. */
 const CAPACITY = 3;
 
-/** Si un Pokémon de tamaño `size` cabe en un escuadrón con integrantes de los tamaños `members`. */
-export function fits(members: readonly Size[], size: Size): boolean {
-  return members.reduce((used, member) => used + ROOM[member], ROOM[size]) <= CAPACITY;
+/** Lo que se mira de cada figura para saber si entra; con el tamaño alcanza si no trae reglas propias. */
+export type Slot = Size | { size: Size; name?: string; region?: string };
+
+const slot = (value: Slot) => (typeof value === 'string' ? { size: value } : value);
+
+/**
+ * Si las figuras pueden formar un escuadrón. Con Lilligant, los demás de Hisui no ocupan lugar; con Graveler entra
+ * además un segundo chico, si al menos uno de los chicos es de Alola.
+ */
+function holds(values: readonly Slot[]): boolean {
+  const units: { size: Size; name?: string; region?: string }[] = values.map(slot);
+  const lilligant = units.find((unit) => unit.name === 'Lilligant' && unit.region === 'Hisui');
+  const used = units.reduce((total, unit) => total + (lilligant && unit !== lilligant && unit.region === 'Hisui' ? 0 : ROOM[unit.size]), 0);
+  const small = units.filter((unit) => unit.size === 'chico');
+  const graveler = units.some((unit) => unit.name === 'Graveler' && unit.region === 'Alola');
+  const extra = graveler && small.length >= 2 && small.some((unit) => unit.region === 'Alola') ? 1 : 0;
+  return used <= CAPACITY + extra;
+}
+
+/** Si la figura `extra` cabe en un escuadrón con integrantes `members`. */
+export function fits(members: readonly Slot[], extra: Slot): boolean {
+  return holds([...members, extra]);
 }
 
 /** El integrante más grande, que representa al escuadrón en el mapa; a igual tamaño, el que entró antes. */
@@ -47,6 +66,6 @@ export interface SquadRef {
 }
 
 /** Si dos grupos de integrantes caben en un mismo escuadrón. */
-export function fitsTogether(a: readonly Size[], b: readonly Size[]): boolean {
-  return [...a, ...b].reduce((room, size) => room + ROOM[size], 0) <= CAPACITY;
+export function fitsTogether(a: readonly Slot[], b: readonly Slot[]): boolean {
+  return holds([...a, ...b]);
 }

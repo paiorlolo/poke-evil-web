@@ -1,14 +1,68 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react';
 import type { Unit } from '../domain/trainer';
 import { combine } from '../domain/combine';
-import { Art, DECK_COLOR, icon, STATS, withStats } from './cardParts';
+import { Art, DECK_COLOR, icon, INK, STATS, withStats } from './cardParts';
 import { useSize } from './useSize';
 
 /** De a pares, como en la carta: a la izquierda ATQ, ATQ ESP y DEF; a la derecha VIT, DEF ESP y VEL. */
 const CARD_ORDER = ['atq', 'vit', 'atqEsp', 'defEsp', 'def', 'vel'] as const;
 
+/** Los retratos y las ilustraciones quedan fuera de git: solo se piden en desarrollo. */
+const LOCAL_ART = import.meta.env.DEV;
+
+/** La cara de una figura: el Pokémon se recorta de su ilustración; el personaje usa su retrato. */
+function Face({ member }: { member: Unit }) {
+  const path =
+    member.art ??
+    ('dex' in member
+      ? `sprites/cartas/${String(member.dex).padStart(4, '0')}.png`
+      : `avatars/${member.name.toLowerCase()}.png`);
+
+  return (
+    <span className={member.art ? 'face whole' : 'dex' in member ? 'face pokemon' : 'face'} aria-hidden="true">
+      {LOCAL_ART && (
+        <img src={`${import.meta.env.BASE_URL}${path}`} alt="" onError={(e) => e.currentTarget.remove()} />
+      )}
+    </span>
+  );
+}
+
+/** Cada figura con su cara y su habilidad. `itemProps` le agrega a cada renglón lo que necesite quien la usa. */
+export function Abilities({
+  members,
+  label,
+  itemProps,
+}: {
+  members: readonly Unit[];
+  label?: string;
+  itemProps?: (member: Unit) => HTMLAttributes<HTMLLIElement>;
+}) {
+  return (
+    <ul className="abilities" aria-label={label}>
+      {/* El filo es del color del mazo; starters y personajes, que no tienen, van en negro como su carta. */}
+      {members.map((member, i) => (
+        <li key={i} style={{ borderColor: member.deck ? DECK_COLOR[member.deck] : INK }} {...itemProps?.(member)}>
+          <Face member={member} />
+          <div>
+            <strong>{member.name}</strong>
+            {member.ability ? (
+              <>
+                {' '}
+                · {member.ability.timing}: {withStats(member.ability.text)}
+                {member.ability.effect && <> {withStats(member.ability.effect)}</>}
+              </>
+            ) : (
+              ' · Sin habilidad'
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** El escuadrón visto como un solo Pokémon. Si no entra, se achica entero: nunca hay scroll. */
-export function SquadSummary({ members, color }: { members: readonly Unit[]; color: string }) {
+export function SquadSummary({ members }: { members: readonly Unit[] }) {
   const squad = combine(members);
   const frame = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -21,7 +75,7 @@ export function SquadSummary({ members, color }: { members: readonly Unit[]; col
   }, [members, width, height]);
 
   const attributes = [
-    { path: 'paws', label: 'Movimiento', has: true, value: squad.movement },
+    { path: 'paws', label: 'Movimiento', has: squad.movement > 0, value: squad.movement || undefined },
     { path: 'backpack', label: 'Mochila', has: squad.items !== undefined, value: squad.items },
     { path: 'finger', label: 'Usos de ítems', has: squad.uses !== undefined, value: squad.uses },
     { path: 'target', label: 'Ataque a rango', has: squad.ranged !== undefined, value: squad.ranged },
@@ -59,23 +113,7 @@ export function SquadSummary({ members, color }: { members: readonly Unit[]; col
             </li>
           ))}
         </ul>
-        <ul className="abilities">
-          {members.map((member, i) => (
-            <li key={i} style={{ borderColor: member.deck ? DECK_COLOR[member.deck] : color }}>
-              <strong>{member.name}</strong>
-              {member.ability ? (
-                <>
-                  {' '}
-                  · {member.ability.timing}: {withStats(member.ability.text)}
-                  {member.ability.effect && <> {withStats(member.ability.effect)}</>}
-                </>
-              ) : (
-                ' · Sin habilidad'
-              )}
-            </li>
-          ))}
-        </ul>
-        <p className="keywords">{squad.keywords.join(' · ')}</p>
+        <Abilities members={members} />
       </div>
     </section>
   );

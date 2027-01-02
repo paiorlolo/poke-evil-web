@@ -126,12 +126,7 @@ export function Hand({ player, cards, onOffer, onTrade, onAim, onSummon, onGrab 
   };
 
   return (
-    <section className="hand" aria-labelledby="hand-title">
-      <div className="hand-head">
-        <h2 id="hand-title" style={{ color: player.color }}>
-          Mano de {player.name}
-        </h2>
-      </div>
+    <section className="hand" aria-label={`Mano de ${player.name}`}>
       <ul
         className={drag ? 'dragging' : undefined}
         style={{ '--overlap': fan.overlap } as CSSProperties}

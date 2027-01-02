@@ -1,4 +1,4 @@
-import { characterOf, type CharacterId } from './characters';
+import { CHARACTERS, characterOf, type CharacterId } from './characters';
 import type { Squad } from './squads';
 
 export const MIN_PLAYERS = 2;
@@ -19,6 +19,8 @@ export const PLAYER_COLORS: Record<PlayerColor, string> = {
 };
 
 export const NEUTRAL_COLOR = '#ffffff';
+/** El borde de los Guardianes neutrales: el rosa de los portales de aparición. */
+export const GUARDIAN_COLOR = '#ff4fb0';
 
 /** `permanent`: pasiva siempre activa. `ready` y `used`: de un solo uso por partida. */
 export type AbilityState = 'permanent' | 'ready' | 'used';
@@ -48,6 +50,21 @@ const SEATS: Record<number, readonly PlayerId[]> = {
   3: ['p1', 'p2', 'p3'],
   4: ['p1', 'p2', 'p3', 'p4'],
 };
+
+/** Lo elegido en la configuración, donde el personaje puede dejarse al azar. */
+export interface SetupPick {
+  character: CharacterId | 'azar';
+  color: PlayerColor;
+}
+
+/** Sortea los personajes dejados al azar entre los que nadie eligió: todos quedan distintos. */
+export function drawCharacters(picks: readonly SetupPick[], random: () => number = Math.random): PlayerPick[] {
+  const free = CHARACTERS.map(({ id }) => id).filter((id) => !picks.some((pick) => pick.character === id));
+  return picks.map(({ character, color }) => ({
+    character: character === 'azar' ? free.splice(Math.floor(random() * free.length), 1)[0]! : character,
+    color,
+  }));
+}
 
 export function createPlayers(picks: readonly PlayerPick[]): Player[] {
   return picks.map(({ character, color }, i) => ({

@@ -51,11 +51,14 @@ export function Root() {
       {screen === 'menu' && (
         <main className="screen">
           <h1>Poke Evil</h1>
-          <button type="button" className="menu-button" onClick={() => start(QUICK_MATCH)}>
+          <button type="button" className="menu-button" onClick={() => start({ ...QUICK_MATCH, opening: true })}>
             Partida rápida
           </button>
           <button type="button" className="menu-button" onClick={() => setScreen('setup')}>
             Configurar partida
+          </button>
+          <button type="button" className="menu-button" onClick={() => start({ ...QUICK_MATCH, free: true })}>
+            Partida sin restricciones
           </button>
         </main>
       )}
@@ -63,8 +66,12 @@ export function Root() {
       {screen === 'game' && (
         <>
           <PlayersContext.Provider value={match.players}>
-            <App timeAdvance={match.timeAdvance} />
+            <App timeAdvance={match.timeAdvance} free={match.free} opening={match.opening} />
           </PlayersContext.Provider>
+          {/* Todavía sin contenido. */}
+          <button type="button" className="gear help" aria-label="Hoja de Ayuda" title="Hoja de Ayuda">
+            ?
+          </button>
           <button type="button" className="gear" aria-label="Configuración" title="Configuración" onClick={() => setOverGame(true)}>
             ⚙︎
           </button>

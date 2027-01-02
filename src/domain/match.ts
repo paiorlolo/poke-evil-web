@@ -13,6 +13,10 @@ export interface Match {
   players: readonly Player[];
   gigantamax: Gigantamax;
   collapseDeath: CollapseDeath;
+  /** Partida de pruebas: robar, moverse y actuar sin límite, con recursos de sobra. */
+  free?: boolean;
+  /** Antes del primer turno se muestran las tiradas de aparición de cada portal. */
+  opening?: boolean;
 }
 
 /** La partida rápida: cuatro jugadores. */

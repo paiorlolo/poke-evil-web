@@ -79,19 +79,14 @@ export function countByDeck(hand: readonly { deck?: Deck }[]): Record<Deck, numb
   return perDeck((deck) => hand.filter((card) => card.deck === deck).length);
 }
 
-export function Resources({ counts, cards, xp }: { counts: ResourceCounts; cards: readonly PokemonCard[]; xp: number }) {
+/** Lo que el jugador comparte entre sus escuadrones: la mano y la XP. Las balls van en cada escuadrón. */
+export function Resources({ cards, xp }: { cards: readonly PokemonCard[]; xp: number }) {
   return (
-    <ul className="resources" aria-label="Recursos">
-      {KINDS.map((kind) => (
-        <li key={kind.id} data-ball={kind.id}>
-          {counts[kind.id]}
-          <Icon {...kind} />
-        </li>
-      ))}
+    <ul className="resources" aria-label="Cartas y experiencia">
       <HandCount cards={cards} />
-      <li className="xp" aria-label={`${xp} XP`}>
-        {xp}
-        <span aria-hidden="true">XP</span>
+      <li className="xp" aria-label={`${xp.toLocaleString('es-AR')} EXP`}>
+        {xp.toLocaleString('es-AR')}
+        <span aria-hidden="true">EXP.</span>
       </li>
     </ul>
   );

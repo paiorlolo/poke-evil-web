@@ -55,6 +55,8 @@ Usan el marco negro. Los starters no tienen la ball de mazo abajo a la izquierda
 
 ## Carga de datos
 
+El mazo Pokeball está en `src/domain/pokeballCards.ts`, tomado del PDF del autor. Las variantes regionales (Alola, Hisui) quedan marcadas con `region` y por ahora se juegan con el Pokémon sin variante. Los iconos que una habilidad intercala en el texto se escriben `{chico}`, `{mediano}`, `{grande}` o `{superball}`.
+
 Una planilla con una fila por carta; columnas en `md/cards_template.csv`. Las celdas vacías son capacidades ausentes o costes que no se muestran.
 
 ## En la mano
@@ -64,3 +66,46 @@ Las cartas asoman por el borde inferior de la pantalla; al pasar el mouse se ven
 ## Diagramación inicial
 
 En Configuración se elige entre la disposición de arriba (`nuevo`, la predeterminada) y la inicial del autor (`inicial`, en `src/ui/PokemonCardClassic.tsx`): siete viñetas arriba (las seis capacidades y el tamaño), nombre, hexágono con atributos, habilidad y coste abajo. La información es la misma.
+
+## Carta de evento
+
+Es la única apaisada: sale de pie, como las demás, y gira 90 grados a la derecha (`src/ui/EventCardView.tsx`).
+
+1. **Borde** del color del mazo del que salió.
+2. **Fondo:** `background.png` de `E:\Workspaces\Workspace_Illustrator\Cave Evil - Pokemon Cards\`, girado con la carta.
+3. **Título** arriba: siempre «Evento Unown».
+4. **Ilustración** al centro: un Unown al azar de la carpeta `Unown` (28 formas).
+5. **Texto** del evento abajo, en un recuadro gris claro.
+
+Encolada se ve como un cuadrado con la ilustración del Unown y el reborde del color del mazo. El arte va en `public/events/` (ignorada por git); la versión publicada muestra la carta sin imágenes.
+
+## Tipografía
+
+El nombre de la carta usa «Pokemon Solid» (`public/fonts/pokemon-solid.ttf`, fuera de git como el arte: sin ella se ve la fuente del sistema).
+
+Otras fuentes de la interfaz, también en `public/fonts/` y fuera de git (las de Steven Colling tienen licencia que no permite redistribuirlas sueltas): «Pokemon Solid» en la carta de evento y los nombres de jugador; «Honeyblot Caps» en los recursos del mapa, cartas en mano, EXP, el marcador del mapa y los identificadores de escuadrón; «Honey Pigeon» en popups y botones y, en mayúsculas, en «Eventos» y el título del detalle de escuadrón.
+
+## Conversión de tags de Cave Evil
+
+Correspondencia entre los tags originales de Cave Evil y los de esta versión Pokémon. Al adaptar material del original se usa la columna «Pokémon».
+
+| Cave Evil | Pokémon |
+|---|---|
+| Animal | Miedoso |
+| Antiguo | Agitado |
+| Demonio | Audaz |
+| Fantasma | Tímido |
+| Geo | Dócil |
+| Gore | Alocado |
+| Hongo | Raro |
+| Humanoide | Alegre |
+| Insectoide | Osado |
+| Necro | Pícaro |
+| No Muerto | Ingenuo |
+| Puerco | Amable |
+| Reptil | Fuerte |
+| Sombra | Serio |
+
+## Guardianes
+
+Gigamax de los Sagrarios y Templos: **sin la sección de coste**, como el huevo y los entrenadores. Abajo a la izquierda llevan el ícono Dynamax en lugar de la ball del mazo.

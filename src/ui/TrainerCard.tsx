@@ -2,7 +2,7 @@ import { trainerUnit, type TrainerId } from '../domain/characters';
 import type { Unit } from '../domain/trainer';
 import { useContext } from 'react';
 import { CardDesignContext } from './Card';
-import { Art, icon, INK, roundedPolygon, SILHOUETTE_HEIGHT, STATS, withStats } from './cardParts';
+import { Art, icon, INK, roundedPolygon, SILHOUETTE_HEIGHT, STATS, WIDE_HEXAGON, WIDE_POSITIONS, withStats } from './cardParts';
 
 const HEXAGON = roundedPolygon(
   [[250, 160], [384, 237], [384, 391], [250, 468], [116, 391], [116, 237]],
@@ -121,21 +121,6 @@ function ClassicTrainerCard({ id }: { id: TrainerId }) {
     </svg>
   );
 }
-
-/** El hexágono de la diagramación nueva, más grande que en un Pokémon porque no hay coste. */
-const WIDE_HEXAGON = roundedPolygon(
-  [[250, 104], [372, 174], [372, 314], [250, 384], [128, 314], [128, 174]],
-  28,
-);
-
-const WIDE_POSITIONS: typeof POSITIONS = {
-  atq: { x: 96, y: 141 },
-  vit: { x: 404, y: 141 },
-  defEsp: { x: 434, y: 232 },
-  vel: { x: 404, y: 340 },
-  def: { x: 96, y: 340 },
-  atqEsp: { x: 66, y: 232 },
-};
 
 /** La diagramación nueva, como la de los Pokémon pero sin coste. */
 function NewTrainerCard({ id }: { id: TrainerId }) {

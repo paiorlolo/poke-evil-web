@@ -10,3 +10,6 @@ public/card-icons/
 public/badges/
 public/eggs/
 *.tsbuildinfo
+public/events/
+public/fonts/
+public/overlays/flair.png

@@ -1,5 +1,6 @@
 import { COST_BALLS, type PokemonCard, type Stat } from '../domain/cards';
-import { Art, DECK_COLOR, INK, icon, roundedPolygon, SILHOUETTE_HEIGHT, STATS, withStats } from './cardParts';
+import { abilityClass, Art, DECK_COLOR, INK, icon, roundedPolygon, SILHOUETTE_HEIGHT, STATS, withStats } from './cardParts';
+import { artBox } from './artFit';
 
 const HEXAGON = roundedPolygon(
   [[250, 160], [384, 237], [384, 391], [250, 468], [116, 391], [116, 237]],
@@ -24,7 +25,7 @@ const POSITIONS: Record<Stat, { x: number; y: number }> = {
 export function PokemonCardClassic({ card }: { card: PokemonCard }) {
   const color = card.deck ? DECK_COLOR[card.deck] : INK;
   const badges: { path: string; label: string; value?: number }[] = [
-    { path: icon('paws'), label: 'MOV', value: card.movement },
+    { path: card.movement ? icon('paws') : '', label: 'MOV', value: card.movement || undefined },
     { path: card.items === undefined ? '' : icon('backpack'), label: 'MOCH', value: card.items },
     { path: card.uses === undefined ? '' : icon('finger'), label: 'USO', value: card.uses },
     {
@@ -81,16 +82,15 @@ export function PokemonCardClassic({ card }: { card: PokemonCard }) {
         {card.name}
       </text>
 
-      <path d={HEXAGON} fill="none" stroke={color} strokeWidth="5" />
       <Art
-        path={`sprites/arte/${String(card.dex).padStart(3, '0')}.png`}
+        path={card.art ?? `sprites/cartas/${String(card.dex).padStart(4, '0')}.png`}
         fallback={card.name}
-        x={145}
-        y={209}
-        w={210}
-        h={210}
+        {...(card.art ? { x: 156.2, y: 220.2, w: 187.6, h: 187.6 } : artBox(card.dex, 250, 314, 268))}
         color="#555"
+        clip={HEXAGON}
       />
+      {/* Después de la ilustración, para que no pise el borde. */}
+      <path d={HEXAGON} fill="none" stroke={color} strokeWidth="5" />
 
       {STATS.map((stat) => (
         <g key={stat.id} className="card-stat" textAnchor="middle">
@@ -107,7 +107,7 @@ export function PokemonCardClassic({ card }: { card: PokemonCard }) {
 
       <rect x="48" y="490" width="404" height="120" rx="16" fill="#ededed" />
       <foreignObject x="56" y="494" width="388" height="112">
-        <div className="card-ability">
+        <div className={abilityClass(card.ability)}>
           {card.ability ? (
             <>
               <p>
@@ -130,7 +130,7 @@ export function PokemonCardClassic({ card }: { card: PokemonCard }) {
         </>
       )}
 
-      <g transform={`translate(${250 - COST_WIDTH / 2} 0)`}>
+      {!card.noCost && <g transform={`translate(${250 - COST_WIDTH / 2} 0)`}>
         <path d={`M 0 696 v -56 q 0 -10 10 -10 h ${COST_WIDTH - 20} q 10 0 10 10 v 56 Z`} fill={color} />
         {COST_BALLS.map((ball, i) =>
           card.cost[ball] ? (
@@ -142,7 +142,7 @@ export function PokemonCardClassic({ card }: { card: PokemonCard }) {
             </g>
           ) : null,
         )}
-      </g>
+      </g>}
 
       {card.keywords.map((word, i) => (
         <text key={word} className="card-keyword" x="472" y={678 - (card.keywords.length - 1 - i) * 19} textAnchor="end">

@@ -25,8 +25,10 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  /* A la izquierda queda la columna de mazos y a la derecha, la de jugadores. */
-  padding: 0.6rem calc(var(--panel-width) + 1.2rem) 0 calc(var(--card-length) * 0.91 + 1rem);
+  /* A la izquierda queda la columna de mazos; a la derecha, la de eventos y la de jugadores. */
+  padding: 0.6rem calc(var(--panel-width) + var(--events-width) + 1.2rem) 0 calc(var(--card-length) * 1.05 + 0.8rem);
+  /* Columna reservada: arriba irá el botón de Gigantamax y junto al mapa, los eventos por resolver. */
+  --events-width: clamp(4rem, 5.5vw, 7rem);
   --panel-width: min(18.2rem, 20vw);
   --card-length: clamp(70px, min(16vw, 22vh), 230px);
   --card-height: clamp(126px, 25.2vh, 266px);
@@ -58,7 +60,7 @@ body {
 
 .discard {
   position: absolute;
-  left: 16%;
+  left: 30%;
   bottom: 0;
   width: var(--card-length);
   height: calc(var(--card-length) * 5 / 7);
@@ -486,26 +488,26 @@ p {
   stroke-width: 1;
 }
 
-.lake-glow {
+.portal-glow {
   pointer-events: none;
-  animation: lake-pulse 1.8s ease-in-out infinite;
+  animation: portal-pulse 1.8s ease-in-out infinite;
 }
 
-.lake-glow polygon {
+.portal-glow polygon {
   fill: none;
 }
 
-.lake-glow .halo {
+.portal-glow .halo {
   stroke: #ff4fb0;
   stroke-width: 9;
 }
 
-.lake-glow .rim {
+.portal-glow .rim {
   stroke: #ffc2e4;
   stroke-width: 1.5;
 }
 
-@keyframes lake-pulse {
+@keyframes portal-pulse {
   0%,
   100% {
     opacity: 0.25;
@@ -516,7 +518,7 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lake-glow {
+  .portal-glow {
     animation: none;
   }
 }
@@ -547,20 +549,6 @@ p {
 .hand {
   flex: none;
   width: min(100%, 1200px);
-}
-
-.hand-head {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-bottom: 0.3rem;
-}
-
-.hand h2 {
-  margin: 0;
-  font-size: 0.8rem;
-  text-transform: uppercase;
 }
 
 /* Abanico: las cartas se montan, giran y bajan según su distancia al centro (ver `fan.ts`). */
@@ -623,7 +611,7 @@ p {
   left: 0;
   /* Por encima de la carta arrastrada, para que el cartel siempre se lea. */
   z-index: 6;
-  width: calc(var(--card-length) * 0.91 + 0.5rem);
+  width: calc(var(--card-length) * 1.05 + 0.4rem);
   display: flex;
   flex-direction: column;
   pointer-events: none;
@@ -738,10 +726,18 @@ p {
   font-weight: 900;
 }
 
+/* La fuente está fuera de git, como el arte: sin ella el nombre usa la de siempre. */
+@font-face {
+  font-family: 'Pokemon Solid';
+  src: url('/fonts/pokemon-solid.ttf') format('truetype');
+  font-display: swap;
+}
+
 .card-name {
   fill: #fff;
+  font-family: 'Pokemon Solid', system-ui, sans-serif;
   font-size: 40px;
-  font-weight: 900;
+  letter-spacing: 1px;
 }
 
 .card-stat text {
@@ -768,10 +764,6 @@ p {
 .card-keyword {
   fill: #888;
   font-size: 17px;
-}
-
-.pokemon-card image[href*="sprites/"] {
-  image-rendering: pixelated;
 }
 
 /* La diagramación inicial usa el nombre oscuro sobre blanco y la letra original. */
@@ -1014,7 +1006,7 @@ p {
   line-height: 1.35;
 }
 
-.squad-summary .abilities li {
+.abilities li {
   padding: 0.3rem 0.5rem;
   border-left: 4px solid;
   border-radius: 4px;
@@ -1022,19 +1014,12 @@ p {
   color: #111;
 }
 
-.squad-summary .keywords {
-  margin: 0;
-  font-size: 0.75rem;
-  text-align: center;
-  color: #a89a86;
-}
-
 /* Escuadrón desplegado: sus integrantes salen del centro hacia el borde de un círculo. */
 .squad-ring {
-  cursor: pointer;
+  cursor: default;
 }
 
-.squad-ring circle:not(.token) {
+.squad-ring > circle {
   fill: rgb(20 15 12 / 75%);
   stroke-width: 1.5;
 }
@@ -1651,7 +1636,7 @@ p {
 }
 
 .characters button {
-  width: calc(var(--seat-card) / 5.6);
+  width: calc((var(--seat-card) - 1.5rem) / 6);
   aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
@@ -1750,23 +1735,6 @@ p {
     height: 1.8rem;
   }
 
-  .player .resources {
-    min-height: 2rem;
-  }
-
-  .player .squads {
-    grid-template-rows: 3.5rem;
-  }
-
-  .player .squad.filled {
-    height: 3.5rem;
-  }
-}
-
-@media (max-height: 680px) {
-  .players {
-    zoom: 0.85;
-  }
 }
 
 /* El último paso, con el icono de Dynamax: un poco más grande para que se lea. */
@@ -1783,4 +1751,1792 @@ p {
 
 .timeline li.last.now {
   background: #fff;
+}
+
+/* Qué le queda a cada escuadrón en el turno: M movimiento, A acción principal; apagado si ya lo gastó. */
+.squad > .turn-pips {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  gap: 2px;
+  height: 0.75rem;
+  margin-top: 0.2rem;
+}
+
+.turn-pips .pip {
+  width: 0.75rem;
+  border-radius: 3px;
+  background: #f4d35e;
+  color: #2a211b;
+  font: 800 0.55rem/0.75rem system-ui, sans-serif;
+  text-align: center;
+  text-shadow: none;
+}
+
+.turn-pips .pip.used {
+  background: #4a423b;
+  color: #8d8379;
+}
+
+.squad.active.done {
+  opacity: 0.55;
+}
+
+/* Las balls de cada escuadrón, una por renglón, bajo las siluetas. */
+.squad .squad-balls {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  margin-top: auto;
+  padding-bottom: 0.25rem;
+}
+
+.squad .squad-balls li {
+  align-items: center;
+  gap: 1px;
+  font: 800 0.7rem/0.85rem system-ui, sans-serif;
+}
+
+.squad .squad-balls img,
+.squad .squad-balls .dot {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.squad-balls .dot {
+  display: inline-block;
+  box-sizing: border-box;
+  border: 1px solid #231815;
+  border-radius: 50%;
+  background: var(--dot-color);
+}
+
+/* La mano y la XP, en el encabezado; si no entran, bajan de renglón. */
+.player-head,
+.player-badges {
+  flex-wrap: wrap;
+}
+
+.player-badges {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.player .player-badges .resources {
+  min-height: 0;
+  gap: 0;
+  margin-right: 0.3rem;
+  background: none;
+  font-size: 0.85rem;
+}
+
+.player-badges .resources .hand-count {
+  margin-left: 0;
+}
+
+.player-badges .resources .xp {
+  margin-left: 0.4rem;
+}
+
+.player-badges .resources .hand-count img {
+  width: 1rem;
+  height: 1rem;
+}
+
+.squads,
+.player .squads {
+  grid-template-rows: 7.7rem;
+}
+
+.squad.filled,
+.player .squad.filled {
+  height: 7.7rem;
+}
+
+.combat {
+  pointer-events: none;
+}
+
+.combat text {
+  fill: #fff;
+  stroke: #b3261e;
+  stroke-width: 3;
+  paint-order: stroke;
+  font-size: 14px;
+  text-anchor: middle;
+}
+
+.token.done {
+  fill: #8a847e;
+}
+
+/* Los cuatro paneles se achican para no llegar al botón «Finalizar turno». */
+@media (max-height: 930px) {
+  .players {
+    zoom: 0.95;
+  }
+}
+@media (max-height: 870px) {
+  .players {
+    zoom: 0.9;
+  }
+}
+@media (max-height: 820px) {
+  .players {
+    zoom: 0.84;
+  }
+}
+@media (max-height: 760px) {
+  .players {
+    zoom: 0.78;
+  }
+}
+@media (max-height: 700px) {
+  .players {
+    zoom: 0.72;
+  }
+}
+
+/* Las balls que devuelve soltar, dentro de cada botón. */
+.confirm button img,
+.confirm button .dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-left: 1px;
+  vertical-align: middle;
+}
+
+.confirm button .dot {
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--dot-color);
+}
+
+/* La ayuda, a la izquierda del engranaje. */
+.gear.help {
+  right: 3rem;
+  font-weight: 800;
+}
+
+/* La carta del turno, al centro, hasta decidir qué hacer con ella. */
+.drawn {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: rgb(0 0 0 / 65%);
+}
+
+.drawn-card {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.drawn-card > * {
+  width: min(20rem, 80vw, 46vh);
+}
+
+.drawn button {
+  padding: 0.45rem 1rem;
+  border: 1px solid #e8a13c;
+  border-radius: 999px;
+  background: #2a211b;
+  color: #eadfcb;
+  font: 700 0.9rem system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.drawn button img,
+.drawn button .dot {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}
+
+.drawn button .dot {
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--dot-color);
+}
+
+/* Popup de robo. */
+.draw-picker {
+  --pick: min(11rem, 13vw, 30vh);
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(1rem, 4.5vh, 2.75rem);
+  overflow: auto;
+  background: rgb(0 0 0 / 78%);
+  color: #eadfcb;
+}
+
+.draw-picker h2 {
+  margin: 0;
+  color: #e8a13c;
+  font-size: 1.1rem;
+}
+
+.draw-picker p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.draw-picker ul {
+  display: flex;
+  gap: calc(var(--pick) * 0.1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draw-picker li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: calc(var(--pick) * 1.5);
+  font-size: 0.8rem;
+}
+
+.picker-pile {
+  position: relative;
+  width: calc(var(--pick) * 1.5);
+  height: calc(var(--pick) * 1.82);
+}
+
+.picker-deck,
+.picker-discard {
+  position: absolute;
+  width: var(--pick);
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--pick) * 0.06);
+  cursor: pointer;
+}
+
+.picker-deck {
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--deck-color);
+  /* Cantos de las cartas de abajo, como en el panel lateral. */
+  box-shadow:
+    1px 2px 0 #e9e4da,
+    2px 3px 0 #8f887d,
+    3px 5px 0 #e9e4da,
+    4px 6px 0 #8f887d,
+    5px 8px 0 #e9e4da,
+    6px 9px 0 #8f887d,
+    7px 11px 0 #e9e4da,
+    8px 12px 0 #5c564e,
+    12px 18px 16px rgb(0 0 0 / 60%);
+}
+
+.picker-deck img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.picker-deck:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.picker-discard {
+  top: 0;
+  left: calc(var(--pick) * 0.5);
+  background: none;
+  rotate: 3deg;
+}
+
+.picker-discard > * {
+  width: 100%;
+}
+
+.picker-deck:not(:disabled):hover,
+.picker-discard:hover {
+  filter: brightness(1.15);
+}
+
+.picker-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.picker-actions button,
+.peek-back {
+  padding: 0.35rem 1rem;
+  border: 1px solid #e8a13c;
+  border-radius: 999px;
+  background: #2a211b;
+  color: #eadfcb;
+  cursor: pointer;
+}
+
+/* Con el popup oculto, el camino de vuelta queda a la vista. */
+.peek-back {
+  position: fixed;
+  top: 3.4rem;
+  left: 50%;
+  z-index: 18;
+  translate: -50% 0;
+  box-shadow: 0 0 12px #ffd23c;
+  font-weight: 700;
+}
+
+.avatar-button {
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.avatar-button:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 8px var(--player-color);
+}
+
+/* Lugar para los cantos del mazo, que sobresalen. */
+.picker-pile {
+  margin-bottom: 14px;
+}
+
+/* Balls en el suelo de un portal. */
+.loot {
+  pointer-events: none;
+}
+
+.loot .amount {
+  fill: #1b120d;
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+.loot text {
+  fill: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Carta de evento: apaisada (7:5), con las medidas en proporción a su ancho. */
+.event-card {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 7 / 5;
+  overflow: hidden;
+  border: solid var(--deck-color);
+  border-width: 0.5rem;
+  border-radius: var(--card-radius);
+  background: #2d2d2d;
+}
+
+.event-card.entering {
+  animation: event-turn 0.6s ease-out both;
+}
+
+@keyframes event-turn {
+  0%,
+  30% {
+    transform: rotate(-90deg);
+  }
+}
+
+/* El fondo original está de pie: se gira con la carta. */
+.event-back {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* El ancho girado es el alto de la carta (5/7 del ancho), con un margen para los bordes. */
+  width: 73cqw;
+  height: 101cqw;
+  translate: -50% -50%;
+  rotate: 90deg;
+  object-fit: cover;
+}
+
+.event-card h3,
+.event-card p,
+.event-art {
+  position: absolute;
+  margin: 0;
+}
+
+.event-card h3 {
+  top: 4cqw;
+  right: 0;
+  left: 0;
+  color: #fff;
+  font: 900 8cqw/1 'Comic Sans MS', 'Chalkboard SE', system-ui, sans-serif;
+  text-shadow: 0 0.4cqw 1cqw #000;
+}
+
+.event-art {
+  top: 14cqw;
+  left: 50%;
+  width: 30cqw;
+  height: 30cqw;
+  translate: -50% 0;
+}
+
+.event-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.event-card p {
+  right: 6cqw;
+  bottom: 3cqw;
+  left: 6cqw;
+  padding: 2cqw 3cqw;
+  border-radius: 2cqw;
+  background: #ececec;
+  color: #161616;
+  font: 3.5cqw/1.3 Arial, system-ui, sans-serif;
+}
+
+/* La carta que acaba de salir, o la que se está resolviendo: mismo velo que la carta del turno. */
+.drawn-card > .event-card {
+  width: min(32rem, 88vw, 88vh);
+}
+
+.drawn h2 {
+  flex-basis: 100%;
+  margin: 0;
+  color: #e8a13c;
+  font-size: 1.1rem;
+}
+
+/* Columna de eventos: el hueco reservado a la derecha del mapa. */
+.event-queue {
+  position: absolute;
+  top: 4.5rem;
+  right: calc(var(--panel-width) + 0.9rem);
+  bottom: 0.6rem;
+  z-index: 4;
+  width: calc(var(--events-width) - 0.6rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.event-queue h2 {
+  margin: 0;
+  color: #e8a13c;
+  font-size: clamp(0.75rem, 1vw, 1rem);
+}
+
+.event-queue ol {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* En el hueco entre dos eventos va la flecha. */
+  gap: 1.5rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.5rem 0;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.event-queue li {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 80%;
+  aspect-ratio: 1;
+  border: 3px solid var(--deck-color);
+  border-radius: var(--card-radius);
+  background: #dfe5df;
+}
+
+/* Flecha hacia abajo, del evento anterior a este. */
+.event-queue li + li::before {
+  content: '↓';
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  translate: -50% 0;
+  color: #e8a13c;
+  font: 700 1.2rem/1.5rem system-ui, sans-serif;
+}
+
+.event-queue img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.event-queue.solving {
+  z-index: 19;
+}
+
+.event-queue li.current {
+  box-shadow: 0 0 0 2px #ffd166, 0 0 0.5rem 2px #ffd166;
+}
+
+.event-queue li.done img,
+.event-queue li.done {
+  opacity: 0.45;
+}
+
+.event-queue li.done::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #14532d;
+  font: 900 2rem system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card.entering {
+    animation: none;
+  }
+}
+
+/* Balls del escuadrón, junto a su título. */
+.squad-resources {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 auto 0 1rem;
+  padding: 0;
+  list-style: none;
+  font: 800 1rem system-ui, sans-serif;
+  color: #eadfcb;
+}
+
+.squad-resources li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #2a211b;
+}
+
+.squad-resources img,
+.squad-resources .dot {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.squad-resources .dot {
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--dot-color);
+}
+
+.abilities li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Cara circular de cada figura, como los avatares de los jugadores. */
+.face {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: #dfe5df;
+}
+
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* La ilustración es de cuerpo entero: se acerca hacia la parte de arriba, donde suele estar la cara. */
+.face.pokemon img {
+  scale: 1.45;
+  transform-origin: 50% 30%;
+}
+
+/* El huevo se ve entero, con aire alrededor para que el círculo no lo recorte. */
+.face.whole img {
+  object-fit: contain;
+  scale: 0.82;
+}
+
+/* Los sprites son más grandes que lo que se ve: el clic lo recibe el círculo de cada figura, no la imagen. */
+.squad-ring .ring-member :not(.hit) {
+  pointer-events: none;
+}
+
+.squad-ring .ring-member.current .hit {
+  fill: rgb(255 255 255 / 20%);
+}
+
+.sprite.spent,
+.trainer.spent {
+  filter: grayscale(1);
+}
+
+/* El ojo del centro abre el detalle del escuadrón. */
+.ring-eye {
+  cursor: pointer;
+}
+
+.ring-eye circle {
+  fill: #2a211b;
+  stroke: #e8a13c;
+  stroke-width: 1;
+}
+
+.ring-eye path {
+  fill: none;
+  stroke: #eadfcb;
+  stroke-width: 1.2;
+}
+
+.ring-eye .pupil {
+  fill: #eadfcb;
+  stroke: none;
+}
+
+.ring-eye:hover > circle:first-of-type,
+.ring-eye:focus-visible > circle:first-of-type {
+  fill: #6b4a1f;
+}
+
+/* Colocación de la forma excavada o derrumbada. */
+.placement {
+  fill: transparent;
+  stroke: none;
+}
+
+.placement.anchor {
+  fill: rgb(255 209 102 / 18%);
+  stroke: #ffd166;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  cursor: pointer;
+}
+
+.placement.inside {
+  fill: rgb(232 161 60 / 55%);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.placement.derrumbar.inside {
+  fill: rgb(60 20 10 / 70%);
+}
+
+.start-dot {
+  fill: #e30613;
+  stroke: #fff;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.new-portal-mark {
+  fill: none;
+  stroke: #b0105c;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.work-left {
+  fill: #fff;
+  stroke: #1d1713;
+  stroke-width: 3;
+  paint-order: stroke;
+  font: 900 11px system-ui, sans-serif;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* En paneles angostos el aviso pasa a dos renglones en vez de cortarse. */
+.board-notice.wraps {
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: normal;
+}
+
+/* Personaje al azar: el avatar y, en lugar de su carta, un hueco del mismo formato. */
+.characters button.random {
+  font: 900 1.3rem system-ui, sans-serif;
+  color: #e8a13c;
+}
+
+.unknown-trainer {
+  display: grid;
+  place-items: center;
+  width: var(--seat-card);
+  aspect-ratio: 5 / 7;
+  box-sizing: border-box;
+  border: 2px dashed #e8a13c;
+  border-radius: var(--card-radius);
+  background: #262626;
+  color: #e8a13c;
+  font: 900 4rem system-ui, sans-serif;
+}
+
+/* Aviso de lo que quedó sin usar al finalizar el turno. */
+.unused {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 0.95rem/1.8 system-ui, sans-serif;
+}
+
+/* Teletransporte: la figura se estira en un hilo de luz y desaparece; en el destino, al revés. */
+.warping {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  pointer-events: none;
+  animation: warp-out 0.7s ease-in forwards;
+}
+
+.warping.in {
+  animation: warp-in 0.7s ease-out both;
+}
+
+@keyframes warp-out {
+  15% { transform: scale(1.08, 0.94); filter: brightness(1.8); opacity: 1; }
+  40% { opacity: 0.5; }
+  55% { opacity: 0.9; }
+  100% { transform: scale(0.05, 1.9); filter: brightness(4) blur(2px); opacity: 0; }
+}
+
+@keyframes warp-in {
+  0% { transform: scale(0.05, 1.9); filter: brightness(4) blur(2px); opacity: 0; }
+  45% { opacity: 0.9; }
+  60% { opacity: 0.5; }
+  85% { transform: scale(1.08, 0.94); filter: brightness(1.8); opacity: 1; }
+  100% { transform: none; filter: none; opacity: 1; }
+}
+
+.warp-fx { fill: currentColor; }
+.warp-beam { opacity: 0; filter: blur(3px); animation: warp-beam 0.7s ease-in-out; }
+.warp-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: warp-ring 0.7s ease-out;
+}
+.warp-fx.out .warp-ring { animation-direction: reverse; }
+.warp-mote { opacity: 0; animation: warp-mote 0.48s ease-out; }
+.warp-fx.in .warp-mote { animation-direction: reverse; }
+
+@keyframes warp-beam {
+  50% { opacity: 0.75; }
+}
+
+@keyframes warp-ring {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+@keyframes warp-mote {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-22px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warping,
+  .warp-fx * { animation: none; }
+}
+
+/* Loseta colocada: polvo en cada hexágono y un temblor de pantalla. */
+.dust circle {
+  fill: #cbb592;
+  opacity: 0;
+  filter: blur(2px);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dust 1.1s ease-out;
+}
+
+.dust circle:nth-child(even) {
+  fill: #9c8468;
+}
+
+/* El tile viejo aguanta un instante bajo el polvo y se funde en el nuevo. */
+.tile.fading {
+  animation: tile-fade 1.2s ease-in-out forwards;
+}
+
+@keyframes tile-fade {
+  0%, 10% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes dust {
+  0% { transform: scale(0.3); opacity: 0; }
+  15% { opacity: 0.95; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.6); opacity: 0; }
+}
+
+.home.shake {
+  animation: quake 0.65s linear;
+}
+
+@keyframes quake {
+  10% { translate: -9px 5px; }
+  20% { translate: 8px -6px; }
+  30% { translate: -8px -4px; }
+  40% { translate: 7px 5px; }
+  50% { translate: -6px 3px; }
+  60% { translate: 5px -3px; }
+  70% { translate: -3px -2px; }
+  80% { translate: 3px 2px; }
+  90% { translate: -1px 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home.shake,
+  .dust circle { animation: none; }
+  .tile.fading { display: none; }
+}
+
+/* Títulos con la fuente de los nombres de carta: eventos, jugadores y detalle de escuadrón. */
+.event-card h3,
+.player h2,
+.seats h3 {
+  font-family: 'Pokemon Solid', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: none;
+}
+
+/* La fuente trae un interlineado alto que estiraba los paneles. */
+.player h2 {
+  line-height: 1;
+  height: 0.74rem;
+}
+
+/* Números de los recursos del mapa, cartas en mano y XP. Fuente con licencia, fuera de git. */
+@font-face {
+  font-family: 'Honeyblot Caps';
+  src: url('/fonts/honeyblot-caps.ttf') format('truetype');
+  font-display: swap;
+}
+
+.loot text,
+.resources .hand-count,
+.resources .xp {
+  font-family: 'Honeyblot Caps', system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* El desplegable de la mano no cambia de letra. */
+.hand-count > ul {
+  font-family: system-ui, sans-serif;
+}
+
+/* Popups, menú contextual, avisos del mapa y texto de botones. Fuente con licencia, fuera de git. */
+@font-face {
+  font-family: 'Honey Pigeon';
+  src: url('/fonts/honey-pigeon.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* Las cartas, sus títulos, los recursos y los casilleros de escuadrón conservan su letra. */
+:is(button, [role='dialog'], [role='alertdialog'], [role='menu'], .board-notice),
+:is(button, [role='dialog'], [role='alertdialog'], [role='menu'], .board-notice) *:not(
+    .pokemon-card,
+    .pokemon-card *,
+    .event-card,
+    .event-card *,
+    .squad-detail h2,
+    .squads *,
+    .resources,
+    .resources *
+  ) {
+  font-family: 'Honey Pigeon', system-ui, sans-serif !important;
+}
+
+.squads button,
+.squads button * {
+  font-family: system-ui, sans-serif !important;
+}
+
+/* También el número del marcador del mapa y el identificador de cada escuadrón en el panel. */
+.beacon .pin text,
+.squad > span {
+  font-family: 'Honeyblot Caps', system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* Mano, eventos y título del detalle de escuadrón: Honey Pigeon en mayúsculas. */
+#hand-title,
+#event-queue-title,
+.squad-detail h2 {
+  font-family: 'Honey Pigeon', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Encabezado del panel: nombre, cartas y EXP un poco más grandes; avatar y habilidad quedan igual. */
+.player h2 {
+  font-size: 0.9rem;
+  height: 0.9rem;
+}
+
+.player .player-badges .resources {
+  font-size: 1rem;
+}
+
+.player-badges .resources .hand-count img {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* Iconos dentro del texto de una habilidad; las siluetas son blancas y acá van en negro. */
+.inline-icon {
+  height: 1.1em;
+  width: auto;
+  vertical-align: -0.18em;
+}
+
+.inline-icon.silhouette {
+  filter: brightness(0);
+}
+
+.pokemon-card:not(.classic) .card-ability.fit-1 {
+  font-size: 20px;
+}
+
+.pokemon-card:not(.classic) .card-ability.fit-2 {
+  font-size: 18px;
+}
+
+.pokemon-card:not(.classic) .card-ability.fit-3 {
+  font-size: 15px;
+  line-height: 1.12;
+}
+
+.classic .card-ability.fit-1 {
+  font-size: 17px;
+}
+
+.classic .card-ability.fit-2 {
+  font-size: 15px;
+}
+
+.classic .card-ability.fit-3 {
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+/* Habilidades */
+.squad-menu small {
+  opacity: 0.7;
+}
+
+.fear-cell {
+  fill: rgb(30 0 50 / 45%);
+  stroke: #7b2d90;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.buried {
+  opacity: 0.65;
+}
+
+.dizzy-mark {
+  fill: #ffd23f;
+  stroke: #111;
+  stroke-width: 2.5px;
+  paint-order: stroke;
+  font: 700 14px system-ui, sans-serif;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.ability-fx {
+  pointer-events: none;
+}
+
+.ability-fx .lash {
+  fill: none;
+  stroke: #d9d4c7;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fx-lash 0.6s ease-out forwards;
+}
+
+.ability-fx .lash-1 {
+  animation-delay: 0.45s;
+}
+
+.ability-fx .impact,
+.ability-fx .sink,
+.ability-fx .sparkle,
+.ability-fx .dread {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ability-fx .impact {
+  fill: none;
+  stroke: #d9d4c7;
+  stroke-width: 3;
+  animation: fx-burst 0.5s 0.9s ease-out;
+}
+
+.ability-fx .sink {
+  fill: none;
+  stroke: #ff5fa2;
+  stroke-width: 2.5;
+  animation: fx-sink 0.8s ease-in;
+}
+
+.ability-fx .sparkle {
+  fill: #ff8fd0;
+  stroke: #fff;
+  animation: fx-burst 0.7s ease-out;
+}
+
+.ability-fx .sparkle-steady {
+  fill: #ffd23f;
+  stroke: #111;
+  stroke-width: 0.6;
+}
+
+.ability-fx .dread {
+  fill: rgb(40 0 60 / 55%);
+  stroke: #b060d0;
+  stroke-width: 2;
+  animation: fx-dread 1s ease-out;
+}
+
+.ability-fx .dizzy {
+  animation: fx-spin 0.65s linear 2;
+}
+
+@keyframes fx-lash {
+  60%, 80% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes fx-burst {
+  0% { opacity: 1; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+@keyframes fx-sink {
+  0% { opacity: 1; transform: scale(1.6); }
+  100% { opacity: 0; transform: scale(0.2); }
+}
+
+@keyframes fx-dread {
+  0% { opacity: 1; transform: scale(0.15); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes fx-spin {
+  to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ability-fx {
+    display: none;
+  }
+}
+
+/* Explorador de mazos (partidas sin restricciones). */
+.gear.browse {
+  right: 5.5rem;
+}
+
+.deck-browser {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #15100d;
+  color: #eadfcb;
+}
+
+.deck-browser header {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-right: 11rem;
+}
+
+.deck-browser nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.deck-browser header button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #5c4d40;
+  border-radius: 999px;
+  background: #1d1713;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.deck-browser nav button[aria-pressed='true'] {
+  border-color: #e8a13c;
+  color: #e8a13c;
+}
+
+.deck-browser ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  align-content: start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.2rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.deck-browser li button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 0.7rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deck-browser li button[aria-pressed='true'] {
+  border-color: #ffd166;
+}
+
+.deck-browser li button > * {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.deck-browser aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  overflow-y: auto;
+}
+
+.deck-browser aside h2 {
+  margin: 0;
+  color: #e8a13c;
+  font-size: 1rem;
+}
+
+.browser-card {
+  width: min(100%, 38vh);
+  flex: none;
+}
+
+.browser-card > * {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+}
+
+.map-sample {
+  flex: none;
+}
+
+.map-sample-cell {
+  fill: none;
+  stroke: rgb(0 0 0 / 25%);
+}
+
+.browser-owners {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.browser-owners button {
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 2px solid #15100d;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.browser-owners button[aria-pressed='true'] {
+  outline: 2px solid #ffd166;
+}
+
+.gear.dice {
+  right: 8rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* Prueba de tirada: el dado al centro, sobre el tablero oscurecido. */
+.dice-roller {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  display: grid;
+  place-items: center;
+  background: rgb(10 7 5 / 0.72);
+}
+
+.dice-roller > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  min-width: 16rem;
+}
+
+.dice-roller p {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.dice-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.die {
+  width: 11rem;
+  height: 11rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.die svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0.5rem 0.6rem rgb(0 0 0 / 0.6));
+}
+
+.die polygon,
+.die path {
+  fill: #7d1f1a;
+  stroke: #e8a13c;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.die .die-face {
+  fill: #a82c22;
+}
+
+.die .die-edges {
+  fill: none;
+}
+
+.die text {
+  fill: #fff4df;
+  font-size: 26px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.die.rolling {
+  animation: die-tumble 1.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes die-tumble {
+  0% {
+    transform: translateY(-3rem) rotate(0) scale(0.7);
+  }
+  45% {
+    transform: translateY(0.6rem) rotate(430deg) scale(1.1);
+  }
+  70% {
+    transform: translateY(-0.8rem) rotate(640deg) scale(1);
+  }
+  100% {
+    transform: translateY(0) rotate(720deg) scale(1);
+  }
+}
+
+.dice-actions button {
+  padding: 0.4rem 1rem;
+  border: 2px solid #e8a13c;
+  border-radius: 999px;
+  background: #1d1713;
+  color: #eadfcb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dice-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Combate: tapa la partida hasta que hay un vencedor. */
+.duel {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  background: rgb(12 8 6 / 0.94);
+}
+
+.duel h2,
+.duel h3,
+.duel p {
+  margin: 0;
+}
+
+.duel-sides {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.duel-sides section {
+  display: grid;
+  justify-items: center;
+  /* Los dos hexágonos quedan a la misma altura aunque un lado junte más escuadrones. */
+  grid-template-rows: auto;
+}
+
+.combat-hex {
+  width: min(47vw, 46vh, 30rem);
+  aspect-ratio: 1;
+}
+
+/* Un solo color de resaltado, sea cual sea el atributo. */
+.combat-hex .wedge {
+  fill: #e8a13c;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.combat-hex .wedge.soft {
+  opacity: 0.3;
+}
+
+.combat-hex .wedge.strong {
+  opacity: 0.95;
+}
+
+.combat-hex .hex-body {
+  fill: #1d1713;
+  stroke-width: 6;
+}
+
+.combat-hex .hex-stat {
+  fill: #fff;
+  stroke: #14100d;
+  stroke-width: 5;
+  paint-order: stroke;
+  font: 900 40px system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.combat-hex .hex-stat .hex-label {
+  font-size: 21px;
+}
+
+.combat-hex .hex-stat .up {
+  fill: #4ade80;
+  stroke-width: 7;
+}
+
+.combat-hex .hex-stat .down {
+  fill: #ff6b6b;
+  stroke-width: 7;
+}
+
+/* En el combate la lista va bajo el hexágono de su jugador. */
+.duel .abilities {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  width: min(45vw, 22rem);
+  margin: 0 0 0.6rem;
+  padding: 0;
+  font: 0.8rem/1.35 system-ui, sans-serif;
+  text-align: left;
+  list-style: none;
+}
+
+.duel .abilities li {
+  cursor: zoom-in;
+}
+
+/* Sobre su propio color, el nombre se lee en blanco. */
+.combat-hex .hex-stat.strong .hex-label,
+.combat-hex .hex-stat.soft .hex-label {
+  fill: #fff;
+}
+
+.combat-hex .hex-stat.out {
+  opacity: 0.3;
+}
+
+.combat-hex .wedge-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.duel-rounds {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-rounds li {
+  display: grid;
+  min-width: 6rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid #5c4d40;
+  border-radius: var(--card-radius);
+}
+
+.duel-choice {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.duel-die {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.duel-die .die {
+  display: block;
+  width: 5rem;
+  height: 5rem;
+}
+
+.duel-result {
+  font-size: 1.3rem;
+}
+
+.duel-consequences {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.duel-actions button {
+  padding: 0.4rem 1rem;
+  border: 2px solid #e8a13c;
+  border-radius: 999px;
+  background: #1d1713;
+  color: #eadfcb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.duel-actions button.secondary {
+  border-color: #5c4d40;
+}
+
+.duel-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.player.out {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+/* Los dados, del color de quien tira. */
+.die polygon,
+.die path {
+  fill: color-mix(in srgb, var(--die, #a82c22) 65%, #000);
+  stroke: #f4e9d5;
+}
+
+.die .die-face {
+  fill: var(--die, #a82c22);
+}
+
+.die .die-edges {
+  fill: none;
+}
+
+.die text {
+  fill: #fff;
+  stroke: #14100d;
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.player.out {
+  position: relative;
+}
+
+/* Sobre el panel, sin ocupar lugar: la columna no cambia de alto. */
+.player .out-tag {
+  position: absolute;
+  top: 50%;
+  left: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  translate: 0 -50%;
+  rotate: -8deg;
+  margin: 0;
+  color: #fff;
+  background: #8d1c14;
+  border-radius: 4px;
+  font: 900 0.8rem/1.6 system-ui, sans-serif;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.player.out {
+  opacity: 1;
+  filter: none;
+  border-color: #5c4d40;
+}
+
+.player.out > :not(.out-tag) {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.flair {
+  cursor: pointer;
+}
+
+.flair .hit {
+  fill: transparent;
+  pointer-events: auto;
+}
+
+.flair text {
+  fill: #fff;
+  font-family: system-ui, sans-serif;
+  font-weight: 900;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.loot-box ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.2rem;
+  text-align: left;
+}
+
+.loot-box label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.loot-box li img {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.flair:focus {
+  outline: none;
+}
+
+.flair:focus-visible .hit {
+  stroke: #ffd23f;
+  stroke-width: 1.5;
+}
+
+/* El mapa está centrado en el encuentro: el cartel va abajo para no taparlo. */
+.confirm.aside {
+  top: auto;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
+}
+
+/* Tiradas de aparición antes del primer turno: corren solas y nada se puede tocar mientras. */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding-bottom: 1rem;
+}
+
+.spawn-roll {
+  min-width: 17rem;
+  padding: 0.75rem 1.25rem;
+  border: 2px solid #e8a13c;
+  border-radius: 14px;
+  background: rgb(20 15 12 / 94%);
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+
+.spawn-roll h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.spawn-roll > div {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.spawn-roll figure {
+  width: 6.5rem;
+  margin: 0;
+}
+
+.spawn-roll figcaption {
+  font: 600 0.8rem/1.4 system-ui, sans-serif;
+}
+
+.spawn-roll p {
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+}
+
+.spawn-roll .die {
+  display: block;
+  width: 6rem;
+  height: 5.5rem;
+  margin: 0 auto;
+}
+
+.die.d4 svg {
+  width: 100%;
+  height: 100%;
+}
+
+.die.d4 .d4-body {
+  fill: #f4f1ea;
+  stroke: #8c857c;
+  stroke-width: 3;
+}
+
+.die.d4 .d4-edges {
+  fill: none;
+  stroke: #8c857c;
+  stroke-width: 2;
+}
+
+.d4-card {
+  fill: #fff;
+  stroke: #1d1713;
+  stroke-width: 3;
+}
+
+.die.d4 .d4-text {
+  fill: #1d1713;
+  stroke: none;
+  font: 900 30px system-ui, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.spawn-roll.reward .die.d4 .d4-body {
+  fill: var(--player-die);
+}
+
+.spawn-roll.reward .die.d4 .d4-text {
+  fill: #fff;
+  stroke: #14100d;
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.board-notice small {
+  display: block;
+  max-width: 28rem;
+  font-weight: 500;
+  white-space: normal;
+}
+
+/* Con el texto de la carta el cartel crece: va abajo para no tapar donde se excava. */
+.board-notice.low {
+  top: auto;
+  bottom: 3.5rem;
+}
+
+.discard-pick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.drawn .discard-pick button {
+  width: 9rem;
+  padding: 0.2rem;
+  border: 2px solid transparent;
+  background: none;
+}
+
+.drawn .discard-pick button[aria-pressed='true'] {
+  border-color: #e8a13c;
 }
